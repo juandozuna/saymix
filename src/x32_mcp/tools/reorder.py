@@ -98,6 +98,9 @@ def register(mcp: Any, console: Console) -> None:
     @mcp.tool()
     def x32_move_strips(strips: Annotated[list[str], Field(description="Strips of ONE kind, e.g. ['ch 5', 'ch 6'].")],
                         to: Annotated[int, Field(description="New position of the first strip (1-based).")],
+                        around_pairs: Annotated[bool, Field(
+                            description="True: linked pairs keep their positions and only unlinked strips shift. Use "
+                                        "it to move single strips on a desk with many stereo pairs.")] = False,
                         dry_run: DryRun = False, save: Save = "no", scene: SceneSlot = None,
                         scene_name: SceneName = None) -> dict[str, Any]:
         """Move channels, aux inputs, buses, matrices or DCAs as a block so the first lands at position `to`.
@@ -109,7 +112,7 @@ def register(mcp: Any, console: Console) -> None:
         affected strips are muted briefly. Use dry_run first.
         """
         kind, indexes = _parse(strips)
-        return _execute(console, kind, lambda st: reorder.move(st, kind, indexes, to),
+        return _execute(console, kind, lambda st: (reorder.move_singles if around_pairs else reorder.move)(st, kind, indexes, to),
                         f"move {', '.join(strips)} to {to}", dry_run, save, scene, scene_name)
 
     @mcp.tool()

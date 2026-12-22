@@ -25,6 +25,8 @@ _OUT_SRC = re.compile(r"^/outputs/(main|aux|p16|aes|rec)/\d\d$")
 _USERCTRL = [f"/config/userctrl/{s}/{t}" for s in "ABC" for t in ("enc", "btn")]
 _GATE_KEYSRC, _DYN_KEYSRC = 7, 12  # token positions; mtx and main dynamics have no key source
 _SAFES = {"auxin": [(7, 0)], "bus": [(8, 0), (2, 0)], "mtx": [(9, 0)], "dca": [(9, 8)]}  # (token, first bit)
+_HINT = (" Or use around_pairs=true to keep linked pairs where they are and shift only unlinked strips, or "
+         "x32_swap_strips to exchange two strips.")
 _SEG = re.compile(r'(\s+)("[^"]*"|\S+)')
 
 
@@ -434,9 +436,35 @@ def move(state: State, kind: str, strips: list[int], to: int) -> Plan:
                         check(state, kind, build(alt))
                     except X32Error:
                         continue
-                    raise X32Error(f"{exc} The nearest legal target position is {alt}.") from None
+                    if alt == block[0]:  # that is where the block already is
+                        continue
+                    raise X32Error(f"{exc} The nearest legal target position is {alt}.{_HINT}") from None
+        if len(block) == 1:
+            raise X32Error(f"{exc}{_HINT}") from None
         raise
     return Plan(build(to), brought)
+
+
+def move_singles(state: State, kind: str, strips: list[int], to: int) -> Plan:
+    """Like move, but linked pairs keep their positions and only unlinked strips shift around them."""
+    order = _identity(kind)
+    if any(not 1 <= s <= len(order) for s in [*strips, to]):
+        raise X32Error(f"{_NOUN[kind]} numbers go from 1 to {len(order)}.")
+    if len(set(strips)) != len(strips):
+        raise X32Error("A strip is listed twice.")
+    slots = [i for i in order if _partner(state, kind, i) is None]
+    for s in [*strips, to]:
+        if s not in slots:
+            raise X32Error(f"{label(state, kind, s)} is part of a linked pair. With around_pairs, only unlinked strips "
+                           f"move, and only to positions held by unlinked strips: {slots}.")
+    rest = [i for i in slots if i not in strips]
+    at = slots.index(to)
+    if at > len(rest):
+        raise X32Error(f"{len(strips)} strips do not fit from position {to} on.")
+    for slot, old in zip(slots, rest[:at] + strips + rest[at:], strict=True):
+        order[slot - 1] = old
+    check(state, kind, order)
+    return Plan(order, [])
 
 
 def swap(state: State, kind: str, a: int, b: int) -> Plan:

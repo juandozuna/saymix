@@ -475,3 +475,28 @@ def test_dca_bitmaps_in_every_group_node(state):
 def test_automix_warning_when_leaving_channels_1_to_8(state):
     assert any("automix" in w.lower() and "ch 3" in w for w in reorder.check(state, "ch", swapped("ch", 3, 12)))
     assert reorder.check(state, "ch", swapped("ch", 3, 7)) == []
+
+
+
+def _only_linked(state: dict[str, str], *pairs: int) -> dict[str, str]:
+    flags = ["ON" if p in pairs else "OFF" for p in range(1, 17)]
+    return {**state, "/config/chlink": f"/config/chlink {' '.join(flags)}"}
+
+
+def test_move_singles_shifts_only_unlinked_strips(state):
+    linked = _only_linked(state, 2, 3)  # ch 3-4 and 5-6
+    plan = reorder.move_singles(linked, "ch", [9], 1)
+    assert plan.order[:10] == [9, 1, 3, 4, 5, 6, 2, 7, 8, 10]
+    assert plan.order[10:] == list(range(11, 33))
+
+
+def test_move_singles_refuses_linked_strips_and_positions(state):
+    linked = _only_linked(state, 2)
+    for strips, to in (([3], 1), ([1], 4)):
+        with pytest.raises(X32Error, match="linked pair"):
+            reorder.move_singles(linked, "ch", strips, to)
+
+
+def test_refused_move_of_a_single_strip_suggests_moving_around_pairs(state):
+    with pytest.raises(X32Error, match="around_pairs"):
+        reorder.move(_only_linked(state, 2, 3), "ch", [9], 1)
