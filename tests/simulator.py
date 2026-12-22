@@ -416,6 +416,17 @@ class Simulator:
         with self.lock:
             self._write_line(line)
 
+    def canonical(self, line: str) -> str:
+        """The text the console would show for a node line once applied (spacing and number style), unchanged state."""
+        path, _, rest = line.strip().partition(" ")
+        node_path, _ = self._resolve(path) or (_norm(path), None)
+        with self.lock:
+            node = self.nodes[node_path]
+            tokens = list(node.tokens)
+            for i, token in enumerate(_TOKEN.findall(rest)[: len(tokens)]):
+                tokens[i] = node.fields[i].normalise(token) or tokens[i]
+            return " ".join([node_path, *(f.render(t) for f, t in zip(node.fields, tokens, strict=True))])
+
     def inject(self, address: str, *args: Any) -> None:
         """Send an unsolicited packet to the last client."""
         if self._peer:
