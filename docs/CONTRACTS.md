@@ -24,3 +24,7 @@ Read `console.py`, `nodes.py`, `values.py`, `strips.py`, `server.py` first. They
 - `config/source` refers to INPUTS (1-32 in, 33-38 aux, 39-40 USB, 41-48 fx rtn, 49-64 bus).
 - Fader text has 0.1 dB resolution. A full state read (2110 nodes) takes about 1 s; one write about 5 ms.
 - `/-show/prepos/current` can be -1, meaning no current scene.
+
+## Scenes
+Use `scenes.save_scene`, `scenes.backup_scene`, `scenes.list_scenes`. Never call `/save scene` or `/delete scene` on an
+occupied slot without `backup_scene` first.
