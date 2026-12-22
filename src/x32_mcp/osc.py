@@ -163,7 +163,11 @@ class OscLink:
     def send(self, address: str, *args: Any) -> None:
         """Fire and forget (typed OSC). Use for fades and triggers."""
         with self.lock:
-            self._socket().send(encode(address, *args))
+            try:
+                self._socket().send(encode(address, *args))
+            except OSError as exc:
+                self.close()
+                raise X32Timeout(f"Cannot reach the X32 at {self.host}:{self.port}: {exc}") from exc
 
     def query(self, address: str, *args: Any, reply: str | None = None, retries: int | None = None,
               timeout: float | None = None) -> list[Any]:

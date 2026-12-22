@@ -484,3 +484,47 @@ def test_from_env_reads_the_settings(monkeypatch: pytest.MonkeyPatch, sim: Simul
     monkeypatch.setenv("X32_ALLOW_DESTRUCTIVE", "1")
     assert Console.from_env().allow_destructive is True
     console.link.close()
+
+
+def test_undo_of_a_change_on_many_strips_leaves_none_muted(console: Console, sim: Simulator) -> None:
+    lines = [f"/ch/{n:02d}/{leaf}" for n in range(1, 9) for leaf in ("grp/dca %00000001", "mix/01/level -10.0")]
+    before = console.take_state()
+    console.write(lines, "many strips")
+    sim.writes.clear()
+    console.undo()
+    assert not [w for w in sim.writes if "/mix/on OFF" in w]
+    assert console.take_state() == before
+
+
+def test_undo_of_a_link_restores_everything_the_desk_copied(console: Console) -> None:
+    console.write(["/ch/01/mix/pan -20", "/ch/02/mix/pan 30", "/ch/02/eq/1/g 5"], "setup")
+    before = console.take_state()
+    console.write(["/config/chlink/1-2 ON"], "link")
+    console.undo()
+    assert console.take_state() == before
+    console.write(["/config/chlink/1-2 ON"], "link")
+    linked = console.take_state()
+    console.write(["/config/chlink/1-2 OFF"], "unlink")
+    console.undo()
+    assert console.take_state() == linked
+
+
+def test_refused_command_is_not_what_undo_picks(console: Console) -> None:
+    console.write(["/ch/01/mix/fader -5.0"], "fader")
+    with pytest.raises(X32Error, match="refused"):
+        console.command("/load", "scene", 42, label="load", before=console.take_state(), expect_status=True)
+    assert console.undo()["label"] == "fader"
+
+
+def test_rolled_back_change_is_not_what_undo_picks(console: Console) -> None:
+    console.write(["/ch/01/mix/fader -5.0"], "fader")
+    with pytest.raises(X32Error, match="previous state was restored"):
+        console.change_state({"/ch/02/config": '/ch/02/config "Zed" 2 ZZ 2'}, "bad colour")
+    assert console.undo()["label"] == "fader"
+
+
+def test_damaged_journal_line_does_not_break_undo(console: Console) -> None:
+    console.write(["/ch/01/mix/fader -5.0"], "fader")
+    with (console.data_dir / "journal.jsonl").open("a") as f:
+        f.write('{"id": "c1", "lab\n')
+    assert console.undo()["label"] == "fader"
