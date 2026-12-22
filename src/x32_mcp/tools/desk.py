@@ -135,21 +135,14 @@ def describe_code(code: str, button: bool) -> str:
 
 def register(mcp: Any, console: Console) -> None:
     def send_all(label: str, commands: list[tuple[str, tuple[Any, ...]]]) -> dict[str, Any]:
-        """Typed commands for things that are status rather than mix (journalled, not undoable)."""
-        for address, _ in commands:
-            console.guard(address)
-        change_id = console.record(label, {}, {}, undoable=False)
-        with console.link.lock:
-            for address, args in commands:
-                console.link.send(address, *args)
-        return {"change_id": change_id, "label": label}
+        return console.set_status({address: args[0] for address, args in commands}, label)
 
     def peek(path: str) -> Any:
         """A value of the status tree (text as text), or None when this desk does not have it."""
-        try:
-            tokens = parse_line(console.read(path))[1]
-        except X32Error:
+        line = console.link.node(path)
+        if line is None:
             return None
+        tokens = parse_line(line)[1]
         if len(tokens) == 1:
             return value_of("", tokens[0])
         return unquote(" ".join(tokens)).strip() if tokens else None
@@ -468,7 +461,9 @@ def register(mcp: Any, console: Console) -> None:
                 raise X32Error(f"Unknown preference {key!r}. Valid: {', '.join(PREFS)}.")
             leaf, kind = PREFS[key]
             if kind == "bool":
-                token = "ON" if (value if isinstance(value, bool) else str(value).upper() in ("ON", "TRUE", "1")) else "OFF"
+                token = {"ON": "ON", "TRUE": "ON", "1": "ON", "OFF": "OFF", "FALSE": "OFF", "0": "OFF"}.get(str(value).upper())
+                if token is None:
+                    raise X32Error(f"{key} is a switch: use true or false.")
             elif kind == "text":
                 token = quote(str(value))
             elif isinstance(kind[0], str):

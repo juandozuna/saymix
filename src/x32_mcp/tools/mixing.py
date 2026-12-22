@@ -235,18 +235,19 @@ def register(mcp: Any, console: Console) -> None:
         for items, high, what in ((dca, 8, "DCA"), (mute_groups, 6, "mute group")):
             if items and not all(1 <= i <= high for i in items):
                 raise X32Error(f"{what} numbers go from 1 to {high}.")
-        lines = []
-        for s in found:
-            current = console.tokens(f"{s.path}/grp")
-            for leaf, items, width, token in (("dca", dca, 8, current[0]), ("mute", mute_groups, 6, current[1])):
-                if items is None:
-                    continue
-                have = set(bits_to_list(token, width))
-                new = set(items) if mode == "set" else have | set(items) if mode == "add" else have - set(items)
-                lines.append(f"{s.path}/grp/{leaf} {list_to_bits(sorted(new), width)}")
-        if not lines:
-            raise X32Error("Nothing to set: give dca and/or mute_groups.")
-        return write(lines, f"Groups {mode} {', '.join(map(str, found))}")
+        with console.link.lock:
+            lines = []
+            for s in found:
+                current = console.tokens(f"{s.path}/grp")
+                for leaf, items, width, token in (("dca", dca, 8, current[0]), ("mute", mute_groups, 6, current[1])):
+                    if items is None:
+                        continue
+                    have = set(bits_to_list(token, width))
+                    new = set(items) if mode == "set" else have | set(items) if mode == "add" else have - set(items)
+                    lines.append(f"{s.path}/grp/{leaf} {list_to_bits(sorted(new), width)}")
+            if not lines:
+                raise X32Error("Nothing to set: give dca and/or mute_groups.")
+            return write(lines, f"Groups {mode} {', '.join(map(str, found))}")
 
     @mcp.tool()
     def x32_mute_group(
@@ -287,11 +288,9 @@ def register(mcp: Any, console: Console) -> None:
         settings (EQ, dynamics, sends, ...) onto the even strip and changes pans, so the even strip's own settings are
         lost; x32_undo restores them. Linked strips mirror later changes."""
         found = strips_of(strips, "ch", "auxin", "fxrtn", "bus", "mtx")
-        lines: dict[str, list[str]] = {}
+        lines = []
         for s in found:
-            path = f"/config/{LINK_NODE[s.kind]}"
-            if path not in lines:
-                lines[path] = console.tokens(path)
-            lines[path][(s.index - 1) // 2] = _on(linked)
-        return write([f"{p} {' '.join(t)}" for p, t in lines.items()],
+            odd = s.index - 1 + s.index % 2
+            lines.append(f"/config/{LINK_NODE[s.kind]}/{odd}-{odd + 1} {_on(linked)}")
+        return write(list(dict.fromkeys(lines)),
                      f"{'Link' if linked else 'Unlink'} {', '.join(map(str, found))}")

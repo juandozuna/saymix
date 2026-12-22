@@ -68,7 +68,10 @@ def _execute(console: Console, kind: str, build: Callable[[dict[str, str]], reor
             "warnings": warnings,
         }
         if plan.order == list(range(1, count + 1)):
-            return {**result, "changed": False, "message": "The strips are already in this order; nothing was changed."}
+            result |= {"changed": False, "message": "The strips are already in this order; nothing was moved."}
+            if save != "no" and not dry_run:
+                result["scene"] = scenes.save_scene(console, slot, scene_name if save == "new_scene" else None)
+            return result
         if dry_run:
             return {**result, "dry_run": True, "changed": False}
         snapshot = console.save_snapshot(f"before-reorder-{kind}", state)
