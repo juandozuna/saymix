@@ -1,0 +1,26 @@
+[project]
+name = "x32-mcp"
+version = "0.1.0"
+description = "MCP server for full control of Behringer X32 / Midas M32 consoles over OSC"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3"]
+
+[project.scripts]
+x32-mcp = "x32_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/x32_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
