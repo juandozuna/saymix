@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import fcntl
 import socket
 import struct
 import threading
 import time
-from typing import Any
+from pathlib import Path
+from typing import IO, Any
+
+from mcp.server.mcpserver.exceptions import ToolError
 
 PORT = 10023
 
 
-class X32Error(Exception):
-    """Base class for errors that should be shown to the agent."""
+class X32Error(ToolError):
+    """Base class for errors shown to the agent. The SDK hides the text of anything that is not a ToolError."""
 
 
 class X32Timeout(X32Error):
@@ -76,12 +80,41 @@ def decode(data: bytes) -> tuple[str, list[Any]]:
     return address, args
 
 
+class DeskLock:
+    """Re-entrant lock across threads and, with a lock file, across server processes.
+
+    Every AI client starts its own server process, and two of them must not rewrite strips at the same time.
+    """
+
+    def __init__(self, file: Path | None = None) -> None:
+        self._lock, self._file, self._depth = threading.RLock(), file, 0
+        self._handle: IO[str] | None = None
+
+    def __enter__(self) -> None:
+        self._lock.acquire()
+        try:
+            if self._depth == 0 and self._file is not None:
+                self._handle = self._handle or self._file.open("w")
+                fcntl.flock(self._handle, fcntl.LOCK_EX)
+        except BaseException:
+            self._lock.release()
+            raise
+        self._depth += 1
+
+    def __exit__(self, *_: object) -> None:
+        self._depth -= 1
+        if self._depth == 0 and self._handle is not None:
+            fcntl.flock(self._handle, fcntl.LOCK_UN)
+        self._lock.release()
+
+
 class OscLink:
     """One UDP socket to the console. Every exchange is serialised by a re-entrant lock."""
 
-    def __init__(self, host: str, port: int = PORT, timeout: float = 0.4, retries: int = 4) -> None:
+    def __init__(self, host: str, port: int = PORT, timeout: float = 0.4, retries: int = 4,
+                 lock_file: Path | None = None) -> None:
         self.host, self.port, self.timeout, self.retries = host, port, timeout, retries
-        self.lock = threading.RLock()
+        self.lock = DeskLock(lock_file)
         self._sock: socket.socket | None = None
 
     def _socket(self) -> socket.socket:
