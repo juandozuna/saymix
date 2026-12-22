@@ -366,7 +366,7 @@ def check(state: State, kind: str, order: list[int]) -> list[str]:
     """Warnings for an order; raises X32Error when it is illegal (bad permutation, split link, split send pair)."""
     run = _Run(state, kind, order)
     run.run()
-    return run.warnings
+    return run.warnings if run.order != sorted(run.order) else []
 
 
 def layout(state: State, target: State, kind: str, order: list[int]) -> list[dict[str, object]]:
