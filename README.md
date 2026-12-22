@@ -3,16 +3,16 @@
 Lets AI agents control a Behringer X32 / Midas M32 over the network (OSC, UDP 10023): reorder channels, mix, patch,
 manage scenes, and reach every other parameter.
 
-Status: reading, single writes, undo, scene saving and the desk behaviours in `docs/CONTRACTS.md` were checked on an X32
-with firmware 4.06. **Reordering and most other tools have only run against the simulator so far**; try them first when
-nothing is live.
+Status: checked on an X32 with firmware 4.06: reading, single writes, undo, scene saving, renaming, bus sends and
+reordering (a full 32-channel move kept every source and send). The remaining tools have only run against the simulator,
+and no M32 has been tested; try them first when nothing is live.
 
 **Changes reach the PA immediately. There are no confirmations.** Every change is verified, logged and can be undone.
 
 ## Run
 
 ```sh
-X32_HOST=10.0.10.246 uv run x32-mcp
+X32_HOST=192.168.1.50 uv run x32-mcp
 ```
 
 | Variable | Meaning |
@@ -26,7 +26,7 @@ Example client entry (Claude, Cursor, Gemini):
 
 ```json
 {"mcpServers": {"x32": {"command": "uv", "args": ["run", "--directory", "/path/to/x32_mcp", "x32-mcp"],
-                        "env": {"X32_HOST": "10.0.10.246"}}}}
+                        "env": {"X32_HOST": "192.168.1.50"}}}}
 ```
 
 ## Reordering
