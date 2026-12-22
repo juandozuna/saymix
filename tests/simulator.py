@@ -421,8 +421,15 @@ class Simulator:
         if self._peer:
             self._sock.sendto(encode(address, *args), self._peer)
 
-    def scene_slots(self) -> dict[int, str]:
-        return {n: s.name for n, s in sorted(self.scenes.items())}
+    def dump(self) -> dict[str, list[str]]:
+        """Copy of every node's tokens, for comparing whole states."""
+        with self.lock:
+            return {p: list(n.tokens) for p, n in self.nodes.items()}
+
+    def add_scene(self, slot: int, name: str, notes: str = "") -> None:
+        """Store the current mix as a scene without going through the network."""
+        with self.lock:
+            self._dataset("/save", ["scene", slot, name, notes])
 
     # ---- text reads ------------------------------------------------------------------------
 
