@@ -57,6 +57,11 @@ def save_scene(console: Console, slot: int | None, name: str | None = None, note
     slot None creates a new scene in the first free slot (a name is required). An occupied slot is updated: its old
     version is first copied to a free slot, and its name and notes are kept unless new ones are given.
     """
+    with console.link.lock:  # another client must not take the slot between looking and saving
+        return _save_scene(console, slot, name, notes)
+
+
+def _save_scene(console: Console, slot: int | None, name: str | None, notes: str | None) -> dict[str, Any]:
     scenes = list_scenes(console)
     backup = None
     if slot is None:

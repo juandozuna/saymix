@@ -114,7 +114,8 @@ def register(mcp: Any, console: Console) -> None:
             if not name:
                 raise X32Error("rename needs a name.")
             result = console.command("/rename", "scene", slot, _clean(name), label=f"Rename scene {slot}", expect_status=True)
-            wait_until(lambda: unquote(console.tokens(node)[0]) == _clean(name))
+            if not wait_until(lambda: unquote(console.tokens(node)[0]) == _clean(name)):
+                raise X32Error(f"Scene {slot} still shows its old name. Check it on the desk.")
             return {**result, "slot": slot, "was": info["name"], "name": _clean(name)}
         if action == "delete":
             backup = scenes.backup_scene(console, slot)

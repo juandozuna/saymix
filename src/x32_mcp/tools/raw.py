@@ -88,7 +88,9 @@ def register(mcp: Any, console: Console) -> None:
         if path in ("/save", "/delete", "/copy") and values and values[0] in SLOT_NODE:
             kind = str(values[0])
             target = values[2] if path == "/copy" and len(values) > 2 else values[1] if len(values) > 1 else None
-            if isinstance(target, int) and 0 <= target <= 99 and occupied(kind, target):
+            if not isinstance(target, int) or not 0 <= target <= 99:
+                raise X32Error(f"{path} {kind} needs a whole slot number from 0 to 99, not {target!r}.")
+            if occupied(kind, target):
                 raise X32Error(f"The {kind} in slot {target} is in use, so this would overwrite or delete it. Use "
                                f"{SLOT_NODE[kind][2]}, which makes a backup or asks for confirmation first.")
         before = console.take_state() if path in CHANGES_THE_MIX else None
