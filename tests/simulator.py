@@ -299,7 +299,7 @@ def _build() -> dict[str, Node]:
     for kind, link_path in nodes.LINK_NODE.items():
         count = nodes.STRIP_COUNT[kind] // 2
         put(link_path, [_onoff(f"{2 * i + 1}-{2 * i + 2}") for i in range(count)], ["OFF"] * count)
-    put("/config/mute", [_onoff(f"m{i}") for i in range(1, 7)], ["OFF"] * 6)
+    put("/config/mute", [_onoff(str(i)) for i in range(1, 7)], ["OFF"] * 6)
     put("/config/linkcfg", [_onoff(n) for n in ("hadly", "eq", "dyn", "fdrmute")], ["ON"] * 4)
     plain = {"mono": ["LR+M", "OFF"], "solo": ["+0.0", "LRAFL", "0.0", "PFL", "AFL", "PFL", "OFF", "OFF", "ON", "-18",
                                                "OFF", "OFF", "ON", "0.0", "OFF", "OFF", "OFF"],
@@ -620,12 +620,14 @@ class Simulator:
         elif address in ("/copy", "/save", "/load", "/delete", "/rename") and args:
             self.commands.append((address, tuple(args)))
             self._reply(peer, address, args[0], self._dataset(address, args))
-        elif (found := self._resolve(address)) is not None and found[1] is not None:
+        elif (found := self._resolve(address)) is not None and (
+                found[1] is not None or len(self.nodes[found[0]].fields) == 1):
             self._typed(address, found, args, peer)
 
-    def _typed(self, address: str, found: tuple[str, int], args: list[Any], peer: tuple[str, int]) -> None:
+    def _typed(self, address: str, found: tuple[str, int | None], args: list[Any], peer: tuple[str, int]) -> None:
         node_path, idx = found
         node = self.nodes[node_path]
+        idx = idx or 0  # a node with a single value is addressed directly
         field_ = node.fields[idx]
         if not args:
             if (value := field_.typed(node.tokens[idx])) is not None:

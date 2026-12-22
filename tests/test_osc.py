@@ -132,7 +132,7 @@ def test_gives_up_after_all_retries_are_dropped(sim: Simulator) -> None:
 
 def test_stale_replies_are_ignored(sim: Simulator) -> None:
     link = link_for(sim)
-    sim.noise = [("node", ("/ch/02/mix/fader -1.0\n",)), ("/ch/01/mix/on", (1,)), ("/", ("some other line",))]
+    sim.noise = [("node", ("/ch/02/mix/fader -1.0\n",)), ("/ch/02/mix/on", (1,)), ("/", ("some other line",))]
     assert link.node("ch/01/mix/fader") == "/ch/01/mix/fader -oo"
     assert link.query("/ch/01/mix/on") == [0]
     link.write_line("/ch/01/mix/fader -4.0")
