@@ -306,7 +306,6 @@ def test_history_is_newest_first_and_limited(console: Console) -> None:
     assert all(e["undone"] is False for e in console.history())
 
 
-@pytest.mark.xfail(strict=True, reason="console.record builds ids from the millisecond clock, so fast changes collide")
 def test_change_ids_are_unique(console: Console) -> None:
     ids = [console.command("/-action/goscene", n, label="go")["change_id"] for n in range(3)]
     ids += [console.write([f"/ch/0{n}/mix/fader -5.0"], "fader")["change_id"] for n in (1, 2, 3)]

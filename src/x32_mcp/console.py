@@ -18,7 +18,7 @@ State = dict[str, str]  # node path -> full node line, both starting with "/"
 
 # Things that no undo can bring back. Allowed only when the owner sets X32_ALLOW_DESTRUCTIVE=1.
 _DESTRUCTIVE = re.compile(
-    r"^/-action(/(initall|initlib|initshow|formatcard|delsession|setip)(/.*)?)?$|^/-prefs/ip(/.*)?$", re.IGNORECASE)
+    r"^/-action(/(initall|initlib|initshow|formatcard|delsession|delmarker|setip)(/.*)?)?$|^/-prefs/ip(/.*)?$", re.IGNORECASE)
 _LINK_NODES = set(nodes.LINK_NODE.values())
 
 
@@ -55,6 +55,7 @@ class Console:
     def __init__(self, link: OscLink, data_dir: Path, allow_destructive: bool = False) -> None:
         self.link, self.data_dir, self.allow_destructive = link, Path(data_dir), allow_destructive
         self._journal = self.data_dir / "journal.jsonl"
+        self._last_id = 0
         (self.data_dir / "snapshots").mkdir(parents=True, exist_ok=True)
 
     @classmethod
@@ -62,9 +63,9 @@ class Console:
         host = os.environ.get("X32_HOST", "").strip()
         if not host:
             raise X32Error("X32_HOST is not set. Set it to the console's IP address.")
-        default = Path.home() / ".x32_mcp"
-        return cls(OscLink(host, int(os.environ.get("X32_PORT", "10023"))),
-                   Path(os.environ.get("X32_DATA_DIR", default)),
+        data_dir = Path(os.environ.get("X32_DATA_DIR") or Path.home() / ".x32_mcp").expanduser()
+        data_dir.mkdir(parents=True, exist_ok=True)
+        return cls(OscLink(host, int(os.environ.get("X32_PORT", "10023")), lock_file=data_dir / "desk.lock"), data_dir,
                    os.environ.get("X32_ALLOW_DESTRUCTIVE", "") == "1")
 
     # ---- reading -------------------------------------------------------------------------------
@@ -90,6 +91,8 @@ class Console:
 
     def guard(self, address: str) -> None:
         """Refuse irreversible commands. Call before any typed send that does not go through write()."""
+        if re.search(r"[*?\[\]{}]", address):
+            raise X32Error("Wildcards are not allowed in addresses.")
         if _DESTRUCTIVE.match(normalise(address)) and not self.allow_destructive:
             raise Blocked(f"{normalise(address)} cannot be undone, so it is switched off. The owner can enable it by "
                           "setting X32_ALLOW_DESTRUCTIVE=1 in this MCP server's environment. Do not work around this.")
@@ -223,7 +226,8 @@ class Console:
     # ---- journal -------------------------------------------------------------------------------
 
     def record(self, label: str, before: State, after: State, undoable: bool = True, **extra: Any) -> str:
-        change_id = f"c{time.time_ns() // 1_000_000}"
+        self._last_id = max(self._last_id + 1, time.time_ns() // 1000)
+        change_id = f"c{self._last_id}"
         kept = {p: line for p, line in before.items() if after.get(p) != line}
         entry = {"id": change_id, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "label": label, "undoable": undoable,
                  "before": kept, "after": {p: after[p] for p in kept if p in after}, **extra}
