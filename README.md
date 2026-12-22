@@ -1,7 +1,11 @@
 # X32 MCP
 
 Lets AI agents control a Behringer X32 / Midas M32 over the network (OSC, UDP 10023): reorder channels, mix, patch,
-manage scenes, and reach every other parameter. Built and tested against an X32 with firmware 4.06.
+manage scenes, and reach every other parameter.
+
+Status: reading, single writes, undo, scene saving and the desk behaviours in `docs/CONTRACTS.md` were checked on an X32
+with firmware 4.06. **Reordering and most other tools have only run against the simulator so far**; try them first when
+nothing is live.
 
 **Changes reach the PA immediately. There are no confirmations.** Every change is verified, logged and can be undone.
 
