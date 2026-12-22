@@ -67,7 +67,7 @@ def _tokens(state: State, path: str) -> list[str]:
     return parse_line(state[path])[1]
 
 
-def _name(state: State, kind: str, index: int) -> str:
+def label(state: State, kind: str, index: int) -> str:
     try:
         text = unquote(_tokens(state, Strip(kind, index).path + "/config")[0]).strip()
     except (KeyError, IndexError):
@@ -150,7 +150,7 @@ class _Run:
         self.warnings: list[str] = []
 
     def label(self, kind: str, index: int) -> str:
-        return _name(self.state, kind, index)
+        return label(self.state, kind, index)
 
     def shift(self, value: int, first: int) -> int:
         """Where a reference to this kind of strip points after the move; `first` is the value meaning strip 1."""
@@ -449,11 +449,11 @@ def swap(state: State, kind: str, a: int, b: int) -> Plan:
         raise X32Error("Pick two different strips to swap.")
     pa, pb = _partner(state, kind, a), _partner(state, kind, b)
     if pa == b:
-        raise X32Error(f"{_name(state, kind, a)} and {_name(state, kind, b)} are one linked pair; swapping them would "
+        raise X32Error(f"{label(state, kind, a)} and {label(state, kind, b)} are one linked pair; swapping them would "
                        "flip the pair, which the console does not allow.")
     if (pa is None) != (pb is None):
-        raise X32Error(f"{_name(state, kind, a if pa else b)} is linked to a partner but "
-                       f"{_name(state, kind, b if pa else a)} is not. Swap pair with pair or single with single, "
+        raise X32Error(f"{label(state, kind, a if pa else b)} is linked to a partner but "
+                       f"{label(state, kind, b if pa else a)} is not. Swap pair with pair or single with single, "
                        "or use move.")
     if pa is None:
         order[a - 1], order[b - 1] = b, a
