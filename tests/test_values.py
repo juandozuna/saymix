@@ -8,6 +8,7 @@ from x32_mcp.osc import X32Error
 from x32_mcp.values import (
     db_token,
     differences,
+    fit_text,
     make_line,
     parse_line,
     quote,
@@ -100,3 +101,14 @@ def test_differences_exact_flags_rounding() -> None:
     assert differences("/ch/01/mix/fader -5.0", "/ch/01/mix/fader -5.1", exact=True) == [
         "value 1: asked -5.0, console has -5.1"]
     assert differences("/ch/01/mix/fader -5.0", "/ch/01/mix/fader -5.0", exact=True) == []
+
+
+@pytest.mark.parametrize(("text", "limit", "fitted"), [
+    ("Acustico Navidad", 16, "Acustico Navidad"),
+    ("Año nuevo", 16, "Ano nuevo"),
+    ('Say "hi"\n now', 16, "Say 'hi' now"),
+    ("Acustico Miercoles", 16, "Acustico Miercol"),
+    ("Navidad casa de altisimo", 14, "Navidad casa"),
+])
+def test_fit_text(text: str, limit: int, fitted: str) -> None:
+    assert fit_text(text, limit) == fitted

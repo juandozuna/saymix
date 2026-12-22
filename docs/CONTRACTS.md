@@ -17,7 +17,9 @@ Read `console.py`, `nodes.py`, `values.py`, `strips.py`, `server.py` first. They
 
 ## Desk facts, measured on an X32 with firmware 4.06
 - The console echoes every `/` line, even invalid ones, and silently ignores invalid values or addresses.
-- Strings cannot contain a double quote. Names hold 12 characters.
+- Strings cannot contain a double quote. Strip names hold 12 characters.
+- Scene names hold 16 characters (longer ones are cut silently) and notes 32. `/save` is refused when the notes are much
+  longer, and `/save` and `/rename` are refused when the text has accents. Use `values.fit_text`.
 - Switching a stereo link ON copies odd onto even and changes pans. Linked strips mirror later writes.
 - An FX insert belongs to one strip. Assigning it elsewhere sets the previous owner to OFF.
 - Gate and dynamics `keysrc` refer to CHANNELS, not inputs: 0 self/off, 1-32 ch, 33-40 aux, 41-48 fx rtn, 49-64 bus.

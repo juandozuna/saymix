@@ -103,8 +103,8 @@ def test_update_with_a_new_name_and_blank_notes(console: Console, sim: Simulator
 
 def test_quotes_and_control_characters_in_names_are_replaced(console: Console, sim: Simulator) -> None:
     result = scenes.save_scene(console, None, 'He said "hi"\n', 'a\tb "c"')
-    assert result["name"] == "He said 'hi''"
-    assert scenes.list_scenes(console)[result["scene"]] == {"name": "He said 'hi''", "notes": "a'b 'c'"}
+    assert result["name"] == "He said 'hi'"
+    assert scenes.list_scenes(console)[result["scene"]] == {"name": "He said 'hi'", "notes": "a b 'c'"}
 
 
 def test_backup_scene_copies_an_occupied_slot_only(console: Console, sim: Simulator) -> None:
@@ -143,3 +143,19 @@ def test_saving_a_scene_stores_the_whole_mix(console: Console, sim: Simulator) -
     load(console, 1)
     assert {p: t for p, t in sim.dump().items() if not p.startswith("/-show")} == {
         p: t for p, t in saved.items() if not p.startswith("/-show")}
+
+
+def test_long_and_accented_text_is_fitted_and_reported(console: Console, sim: Simulator) -> None:
+    sim.add_scene(22, "Old", "old notes")
+    notes = "Escena de navidad arreglada para acústico casa del altísimo"
+    result = scenes.save_scene(console, 22, "Acústico Navidad", notes)
+    assert scenes.list_scenes(console)[22] == {"name": "Acustico Navidad", "notes": "Escena de navidad arreglada para"}
+    assert result["adjusted"]["name"] == {"asked": "Acústico Navidad", "stored": "Acustico Navidad"}
+    assert result["adjusted"]["notes"]["asked"] == notes
+
+
+def test_unusable_name_is_refused_before_anything_is_copied(console: Console, sim: Simulator) -> None:
+    sim.add_scene(22, "Old")
+    with pytest.raises(X32Error, match="no characters"):
+        scenes.save_scene(console, 22, "日本")
+    assert sim.commands == []

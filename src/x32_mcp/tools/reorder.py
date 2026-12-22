@@ -17,7 +17,7 @@ Save = Annotated[Literal["no", "update_scene", "new_scene"], Field(
                 "scene; its old version is backed up first), 'new_scene' creates one named `scene_name`.")]
 DryRun = Annotated[bool, Field(description="True: only show what would change, touch nothing.")]
 SceneSlot = Annotated[int | None, Field(description="Scene slot 0-99 for save='update_scene'.")]
-SceneName = Annotated[str | None, Field(description="Name (12 characters) of the new scene for save='new_scene'.")]
+SceneName = Annotated[str | None, Field(description="Name (up to 16 characters, no accents) of the new scene for save='new_scene'.")]
 
 _STALE = ("These saved scenes still hold the old order: loading one of them brings the old order back, so save the "
           "ones you use again (or update them) if you want to keep the new order.")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 
 from .osc import X32Error
 
@@ -27,6 +28,16 @@ def quote(text: str, limit: int = 12) -> str:
     """Quote a string for a node line. The console cannot escape double quotes, so they become single."""
     clean = re.sub(r"[\x00-\x1f]", " ", text).replace('"', "'")
     return f'"{clean[:limit]}"'
+
+
+def fit_text(text: str, limit: int) -> str:
+    """Text the console accepts for stored names: plain ASCII (it refuses accents), no double quotes, cut to limit."""
+    plain = unicodedata.normalize("NFKD", text.replace('"', "'")).encode("ascii", "ignore").decode()
+    plain = re.sub(r"[\x00-\x20\x7f]+", " ", plain).strip()
+    cut = plain[:limit]
+    if len(plain) > limit and plain[limit] != " ":  # do not leave a stub of one to three letters
+        cut = re.sub(r" \S{1,3}$", "", cut)
+    return cut.rstrip()
 
 
 def unquote(token: str) -> str:

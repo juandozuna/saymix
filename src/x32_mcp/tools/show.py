@@ -13,7 +13,7 @@ from .. import scenes
 from ..console import Console, State
 from ..osc import X32Error
 from ..strips import parse_strip
-from ..values import parse_line, quote, unquote
+from ..values import fit_text, parse_line, quote, unquote
 
 Slot = Annotated[int, Field(ge=0, le=99)]
 PRESETS = {"channel": ("/-libs/ch", "libchan"), "effect": ("/-libs/fx", "libfx"), "routing": ("/-libs/r", "librout"),
@@ -36,7 +36,7 @@ SCENE_SAFES = ("talkback", "effects", "mixbuses", "chan_process", "configuration
 
 
 def _clean(text: str, limit: int = 12) -> str:
-    return re.sub(r'["\x00-\x1f]', "'", text)[:limit]
+    return fit_text(text, limit)
 
 
 def _decode(value: int, names: tuple[str, ...]) -> list[str]:
@@ -87,17 +87,18 @@ def register(mcp: Any, console: Console) -> None:
             description="load recalls a scene into the live mix (changes sound, undoable). save stores the current "
                         "mix; saving or deleting an occupied slot copies the old scene to a free slot first")],
         slot: Annotated[Slot | None, Field(description="Scene number 0-99. save without slot uses the first free slot")] = None,
-        name: Annotated[str | None, Field(description="12 characters; for save and rename")] = None,
-        notes: Annotated[str | None, Field(description="Scene notes, for save")] = None,
+        name: Annotated[str | None, Field(description="Up to 16 characters, no accents; for save and rename")] = None,
+        notes: Annotated[str | None, Field(description="Description, up to 32 characters, no accents; for save")] = None,
         dest: Annotated[Slot | None, Field(description="Target slot of copy; an occupied target is backed up first")] = None,
     ) -> dict[str, Any]:
         """Scenes (the 100 stored mixes). list shows the occupied ones and the current scene. Scene safes of the
-        scene still apply on load: what a scene's safes protect is not changed."""
+        scene still apply on load: what a scene's safes protect is not changed. Text that does not fit is shortened and
+        listed under 'adjusted': tell the user, or offer a better short version."""
         if action == "list":
             return {"current": scenes.current_scene(console),
                     "scenes": {str(n): v for n, v in scenes.list_scenes(console).items()}}
         if action == "save":
-            return scenes.save_scene(console, slot, None if name is None else _clean(name), notes and _clean(notes, 99))
+            return scenes.save_scene(console, slot, name, notes)
         if slot is None:
             raise X32Error(f"{action} needs a slot.")
         node = f"/-show/showfile/scene/{slot:03d}"
@@ -113,10 +114,14 @@ def register(mcp: Any, console: Console) -> None:
         if action == "rename":
             if not name:
                 raise X32Error("rename needs a name.")
-            result = console.command("/rename", "scene", slot, _clean(name), label=f"Rename scene {slot}", expect_status=True)
-            if not wait_until(lambda: unquote(console.tokens(node)[0]) == _clean(name)):
+            title = _clean(name, scenes.NAME_LIMIT)
+            if not title:
+                raise X32Error(f"The name {name!r} has no characters the console can store.")
+            result = console.command("/rename", "scene", slot, title, label=f"Rename scene {slot}", expect_status=True)
+            if not wait_until(lambda: unquote(console.tokens(node)[0]) == title):
                 raise X32Error(f"Scene {slot} still shows its old name. Check it on the desk.")
-            return {**result, "slot": slot, "was": info["name"], "name": _clean(name)}
+            adjusted = {"adjusted": {"name": {"asked": name, "stored": title}}} if title != name else {}
+            return {**result, "slot": slot, "was": info["name"], "name": title, **adjusted}
         if action == "delete":
             backup = scenes.backup_scene(console, slot)
             result = console.command("/delete", "scene", slot, label=f"Delete scene {slot} {info['name']!r}", expect_status=True)

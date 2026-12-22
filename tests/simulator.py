@@ -553,8 +553,13 @@ class Simulator:
         if kind != "scene":
             return 1
         ok = 0 <= slot <= 99
+        if address in ("/save", "/rename") and not all(str(a).isascii() for a in args[2:]):
+            return 0
+        if address == "/save" and len(args) > 3 and len(str(args[3])) > 33:
+            return 0
         if address == "/save" and ok:
             name, notes = (str(a) for a in (args[2:4] + ["", ""])[:2])
+            name, notes = name[:16], notes[:32]
             self.scenes[slot] = Scene(name, notes, "%000000000", {p: list(self.nodes[p].tokens) for p in self._audio_paths()})
             self.nodes["/-show/prepos/current"].tokens = [str(slot)]
         elif address == "/load" and slot in self.scenes:
@@ -564,7 +569,7 @@ class Simulator:
         elif address == "/delete" and slot in self.scenes:
             del self.scenes[slot]
         elif address == "/rename" and slot in self.scenes and len(args) > 2:
-            self.scenes[slot].name = str(args[2])
+            self.scenes[slot].name = str(args[2])[:16]
         elif address == "/copy" and slot in self.scenes and len(args) > 2 and 0 <= args[2] <= 99:
             self.scenes[args[2]] = copy.deepcopy(self.scenes[slot])
             slot = args[2]

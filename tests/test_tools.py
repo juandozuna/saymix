@@ -119,3 +119,11 @@ def test_buses_refuse_matrix_only_eq_types_and_main_has_no_key(tools) -> None:
 def test_switching_the_oscillator_is_confirmed(tools, sim: Simulator, console: Console) -> None:
     assert tools["x32_oscillator"](on=True)["switch"]["problems"] == []
     assert console.tokens("/-stat/osc/on") == ["ON"]
+
+
+def test_scene_tool_keeps_sixteen_characters_and_reports_changes(tools, sim: Simulator, console: Console) -> None:
+    sim.add_scene(5, "Old")
+    assert tools["x32_scenes"]("save", slot=5, name="Acustico Navidad")["name"] == "Acustico Navidad"
+    renamed = tools["x32_scenes"]("rename", slot=5, name="Navidad acústica 2026")
+    assert renamed["name"] == "Navidad acustica"
+    assert renamed["adjusted"]["name"]["asked"] == "Navidad acústica 2026"
