@@ -77,13 +77,14 @@ GATE = (("on", "on"), ("mode", "mode"), ("threshold_db", "thr"), ("range_db", "r
 DYN = (("on", "on"), ("mode", "mode"), ("detect", "det"), ("envelope", "env"), ("threshold_db", "thr"),
        ("ratio", "ratio"), ("knee", "knee"), ("makeup_db", "mgain"), ("attack_ms", "attack"), ("hold_ms", "hold"),
        ("release_ms", "release"), ("position", "pos"), ("key_source", "keysrc"), ("mix_pct", "mix"), ("auto", "auto"))
+DYN_NO_KEY = tuple(f for f in DYN if f[1] != "keysrc")  # matrices and main
 KEY_FILTER = (("key_filter_on", "on"), ("key_filter_type", "type"), ("key_filter_hz", "f"))
 INSERT = (("on", "on"), ("position", "pos"), ("effect", "sel"))
 MIX = (("on", "on"), ("fader_db", "fader"), ("lr", "st"), ("pan", "pan"), ("mono", "mono"), ("mono_level_db", "mlevel"))
 PREAMP_FIELDS = {"ch": PREAMP, "auxin": PREAMP[:2], "mtx": PREAMP[1:2]}
 AUTOMIX = (("group", "group"), ("weight_db", "weight"))
 EQ_BAND = (("type", "type"), ("freq_hz", "f"), ("gain_db", "g"), ("q", "q"))
-MIX_FIELDS = {"ch": MIX, "auxin": MIX, "fxrtn": MIX, "bus": MIX, "mtx": MIX[:2], "main": MIX[:4], "dca": MIX[:2]}
+MIX_FIELDS = {"ch": MIX, "auxin": MIX, "fxrtn": MIX, "bus": MIX, "mtx": MIX[:2], "main": (*MIX[:2], ("pan", "pan")), "dca": MIX[:2]}
 SEND_COUNT = {"ch": 16, "auxin": 16, "fxrtn": 16, "bus": 6, "main": 6}
 
 
@@ -359,7 +360,7 @@ def register(mcp: Any, console: Console) -> None:
             out["delay"] = named(node("delay"), DELAY)
             out["gate"] = _keyed(named(node("gate"), GATE), node("gate/filter"))
         if "dyn" in STRIP_NODES[s.kind]:
-            out["dynamics"] = _keyed(named(node("dyn"), DYN), node("dyn/filter"))
+            out["dynamics"] = _keyed(named(node("dyn"), DYN if s.kind in ("ch", "bus") else DYN_NO_KEY), node("dyn/filter"))
             out["insert"] = named(node("insert"), INSERT)
         if "eq" in STRIP_NODES[s.kind]:
             bands = [{"band": b, **named(node(f"eq/{b}"), EQ_BAND)} for b in range(1, 7) if f"{s.path}/eq/{b}" in tok]

@@ -47,7 +47,7 @@ def _on(value: bool) -> str:
 class EqBand(BaseModel):
     band: Annotated[int, Field(ge=1, le=6, description="1-4 on channels, aux and fx returns; 1-6 on buses, "
                                "matrices and main")]
-    type: Annotated[EqType | None, Field(description="LCut LShv PEQ VEQ HShv HCut (buses/matrices/main also BU6 BU12 "
+    type: Annotated[EqType | None, Field(description="LCut LShv PEQ VEQ HShv HCut (matrices and main also BU6 BU12 "
                                          "BS12 LR12 BU18 BU24 BS24 LR24)")] = None
     freq_hz: Annotated[float | None, Field(description="20 to 20000")] = None
     gain_db: Annotated[float | None, Field(description="-15 to +15, steps of 0.25")] = None
@@ -88,7 +88,7 @@ def register(mcp: Any, console: Console) -> None:
             for s in found:
                 if b.band > (4 if s.kind in ("ch", "auxin", "fxrtn") else 6):
                     raise X32Error(f"{s} has no EQ band {b.band}.")
-                if b.type in EXTRA_EQ_TYPES and s.kind in ("ch", "auxin", "fxrtn"):
+                if b.type in EXTRA_EQ_TYPES and s.kind not in ("mtx", "main"):
                     raise X32Error(f"{s} only has the types LCut LShv PEQ VEQ HShv HCut.")
             if b.type:
                 settings.append((f"eq/{b.band}/type", b.type))
@@ -155,8 +155,10 @@ def register(mcp: Any, console: Console) -> None:
         key_filter_hz: Annotated[float | None, Field(description="20 to 20000")] = None,
     ) -> dict[str, Any]:
         """Compressor/expander of channels, buses, matrices and main. Units: dB, ms, Hz. Only the values given are
-        changed."""
+        changed. key_source exists on channels and buses only."""
         found = strips_of(strips, "ch", "bus", "mtx", "main")
+        if key_source is not None and any(s.kind in ("mtx", "main") for s in found):
+            raise X32Error("Matrices and main have no key source; only channels and buses do.")
         settings: list[tuple[str, str]] = []
         if on is not None:
             settings.append(("dyn/on", _on(on)))
