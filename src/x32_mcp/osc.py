@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-import fcntl
 import socket
 import struct
 import threading
 import time
 from pathlib import Path
 from typing import IO, Any
+
+try:  # Mac and Linux
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -80,6 +85,28 @@ def decode(data: bytes) -> tuple[str, list[Any]]:
     return address, args
 
 
+def _lock_file(handle: IO[str]) -> None:
+    """Wait for an exclusive lock on the open file (any other process holding it is waited for)."""
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        return
+    while True:  # Windows: msvcrt.locking gives up after 10 s, so try again until it works
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError:
+            time.sleep(0.05)
+
+
+def _unlock_file(handle: IO[str]) -> None:
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_UN)
+    else:
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 class DeskLock:
     """Re-entrant lock across threads and, with a lock file, across server processes.
 
@@ -95,7 +122,7 @@ class DeskLock:
         try:
             if self._depth == 0 and self._file is not None:
                 self._handle = self._handle or self._file.open("w")
-                fcntl.flock(self._handle, fcntl.LOCK_EX)
+                _lock_file(self._handle)
         except BaseException:
             self._lock.release()
             raise
@@ -104,7 +131,7 @@ class DeskLock:
     def __exit__(self, *_: object) -> None:
         self._depth -= 1
         if self._depth == 0 and self._handle is not None:
-            fcntl.flock(self._handle, fcntl.LOCK_UN)
+            _unlock_file(self._handle)
         self._lock.release()
 
 
@@ -136,7 +163,7 @@ class OscLink:
         try:
             while True:
                 sock.recv(65535)
-        except (BlockingIOError, ConnectionRefusedError):
+        except (BlockingIOError, ConnectionError):
             pass
 
     def _exchange(self, packet: bytes, accept: Any, retries: int | None = None, timeout: float | None = None) -> Any:
@@ -153,7 +180,7 @@ class OscLink:
                         found = accept(*decode(sock.recv(65535)))
                         if found is not None:
                             return found
-                except (TimeoutError, ConnectionRefusedError):
+                except (TimeoutError, ConnectionError):
                     continue
                 except OSError as exc:
                     self.close()
@@ -213,7 +240,7 @@ class OscLink:
                             if path in waiting:
                                 waiting.discard(path)
                                 found["/" + path] = line
-                except (TimeoutError, ConnectionRefusedError):
+                except (TimeoutError, ConnectionError):
                     continue
         return found
 

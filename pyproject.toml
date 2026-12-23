@@ -1,6 +1,6 @@
 [project]
 name = "x32-mcp"
-version = "0.1.0"
+version = "1.0.0"
 description = "MCP server for full control of Behringer X32 / Midas M32 consoles over OSC"
 readme = "README.md"
 license = "MIT"
