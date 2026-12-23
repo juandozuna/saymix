@@ -99,8 +99,10 @@ def _parse_instruments(instruments: dict[str, str] | None) -> dict[str, str]:
     return out
 
 
-def classify(sources: list[Source], overrides: dict[str, str], words: tuple[str, ...]) -> None:
-    """Say what each source is: what the agent stated, else what its name says."""
+def classify(sources: list[Source], overrides: dict[str, str], words: tuple[str, ...],
+             band_names: dict[tuple[str, ...], str]) -> None:
+    """Say what each source is: what the agent stated, else what its name says, else the instrument of a remembered
+    musician whose name it carries (band_names)."""
     for src in sources:
         forced = next((overrides[s.path] for s in src.strips if s.path in overrides), None)
         if forced == "ignore":
@@ -114,6 +116,8 @@ def classify(sources: list[Source], overrides: dict[str, str], words: tuple[str,
                     src.excluded, src.instrument = reason, None
                     break
                 src.instrument = src.instrument or instrument
+            if not src.instrument and not src.excluded:
+                src.instrument = next((i for w, i in band_names.items() if _named(src, w)), None)
 
 
 def pick_own(sources: list[Source], player: str, musician: str, words: tuple[str, ...],
@@ -207,16 +211,28 @@ class Setup:
 
 
 def set_up(console: Console, musician: str, player: str, bus: str | None, own: list[str] | None,
-           instruments: dict[str, str] | None) -> Setup:
+           instruments: dict[str, str] | None, remembered: dict[str, dict[str, Any]]) -> Setup:
     state = read_desk(console)
     words = tuple(band.tokens_of(musician))
     sources = group_sources(state)
-    classify(sources, _parse_instruments(instruments), words)
+    band_names = {tuple(band.tokens_of(e["name"])): PLAYER_INSTRUMENT[e["player"]] for e in remembered.values()
+                  if e["player"] in PLAYER_INSTRUMENT}
+    classify(sources, _parse_instruments(instruments), words, band_names)
     pick_own(sources, player, musician, words, own)
     buses = find_buses(state, bus, musician)
+    for s in sources:
+        if s.instrument and not s.own and all(_tokens(state, f"{x.path}/config")[3] == "0" for x in s.strips):
+            s.excluded = "no input is assigned to it"
     used = [s for s in sources if s.instrument and not s.ignored and not s.excluded]
+    basis = band.basis_of([s.level for s in used])
+    if basis.median is not None:  # a mic that is parked must not suddenly open in someone's ears
+        for s in used:  # the click is never in the main mix, so its fader says nothing
+            if not s.own and s.instrument != "click" and s.level <= band.MIX_THRESHOLD_DB:
+                s.excluded = "its fader is down in the main mix, so it seems not to be in use"
+        basis.base = [b for s, b in zip(used, basis.base, strict=True) if not s.excluded]
+        used = [s for s in used if not s.excluded]
     others = [s for s in sources if s not in used]
-    return Setup(state, used, others, buses, band.basis_of([s.level for s in used]),
+    return Setup(state, used, others, buses, basis,
                  read_sends(console, sources, buses))
 
 
@@ -319,9 +335,10 @@ def build(console: Console, musician: str, player: str, setup: Setup, entry: dic
         if any((a, b) != (first[1], first[2]) for _, a, b in shown):
             row["detail"] = [f"{u.strip} to {u.bus}: {a} -> {b}" for u, a, b in shown]
         rows.append(row)
-        if src.muted and any(u.level is not None for u in mine):
-            warnings.append(f"{src.label} ({src.name}) is muted on the desk (its mute or a DCA): the ears get it once "
-                            "it is unmuted.")
+    muted = [f"{s.label} ({s.name})" for i, s in enumerate(setup.sources)
+             if s.muted and any(u.level is not None for u in units if u.source == i)]
+    if muted:
+        warnings.append(f"Muted on the desk (own mute or DCA), so not heard until unmuted: {', '.join(muted)}.")
     follows = sorted({f"{setup.sources[u.source].label} ({setup.sources[u.source].name})" for u in units
                       if u.follows_main and not u.unreachable and u.level is not None})
     if follows:
@@ -471,14 +488,16 @@ def register(mcp: Any, console: Console) -> None:
         guitarist's are untested starting points."""
         with console.link.lock:
             store = MusiciansFile(console.data_dir)
-            entry = None if fresh else store.get(musician)
+            remembered = {} if fresh else store.load()
+            entry = remembered.get(band.norm(musician))
             kind = player or (entry["player"] if entry else None)
             if kind is None:
                 raise X32Error(f"Which kind of player is {musician}? Nothing is remembered for them; give player= one "
                                f"of {', '.join(RECIPES)}.")
             if fresh and player is None:
                 raise X32Error("fresh=true needs player= (guitarist, singer, drummer, bassist, keys or speaker).")
-            return build(console, musician, kind, set_up(console, musician, kind, bus, own, instruments), entry, dry_run)
+            setup = set_up(console, musician, kind, bus, own, instruments, remembered)
+            return build(console, musician, kind, setup, entry, dry_run)
 
     @mcp.tool()
     def x32_remember_musician(
@@ -493,8 +512,9 @@ def register(mcp: Any, console: Console) -> None:
         theirs, and how far its level in the ears is from its level in the main mix. Returns what differs from the
         recipe in plain words. Replaces what was remembered for that name."""
         with console.link.lock:
-            setup = set_up(console, musician, player, bus, own, instruments)
-            return remember(console, MusiciansFile(console.data_dir), musician, player, setup)
+            store = MusiciansFile(console.data_dir)
+            setup = set_up(console, musician, player, bus, own, instruments, store.load())
+            return remember(console, store, musician, player, setup)
 
     @mcp.tool()
     def x32_musicians(

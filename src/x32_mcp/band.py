@@ -31,6 +31,7 @@ PLAYER_INSTRUMENT = {"guitarist": "guitar", "singer": "voice", "bassist": "bass"
 FLOOR_DB = -90.0
 NO_MIX_DB = -10.0  # level given to every channel when there is no main mix yet
 MIX_THRESHOLD_DB = -40.0  # a channel below this is not part of the main mix
+SILENT_DB = -60.0  # a send at or below this is as good as off, and must not weigh on averages
 MONO_PAIR_DB = -3.0  # a stereo pair into a mono bus: each side loses 3 dB
 MAX_SEND_DB = 10.0
 STEP_DB = 0.5
@@ -55,9 +56,9 @@ RECIPES: dict[str, dict[str, float | OwnRel | None]] = {
                "overheads": -12, "percussion": -12, "tracks": -6, "speech": -10, "click": OwnRel(-12)},
     "drummer": {"own": 3, "kick": 3, "snare": 3, "toms": 3, "overheads": 3, "guitar": -8, "keys": -6, "voice": -5,
                 "bass": 0, "percussion": -6, "tracks": -4, "speech": -10, "click": OwnRel(0)},
-    "bassist": {"own": 5, "guitar": -6, "keys": -4, "voice": -5, "kick": -2, "snare": -2, "toms": -8,
+    "bassist": {"own": 5, "bass": -6, "guitar": -6, "keys": -4, "voice": -5, "kick": -2, "snare": -2, "toms": -8,
                 "overheads": -8, "percussion": -8, "tracks": -5, "speech": -10, "click": OwnRel(-8)},
-    "keys": {"own": 5, "guitar": -6, "voice": -4, "bass": -4, "kick": -8, "snare": -8, "toms": -10,
+    "keys": {"own": 5, "keys": -6, "guitar": -6, "voice": -4, "bass": -4, "kick": -8, "snare": -8, "toms": -10,
              "overheads": -10, "percussion": -10, "tracks": -5, "speech": -10, "click": OwnRel(-8)},
     "speaker": {"own": 3, "tracks": -10, "keys": -10, "click": None},  # everything else off
 }
@@ -109,7 +110,7 @@ _WORDS: dict[str, str] = {
     "toms": r"toms?|tomtoms?|floor",
     "overheads": r"oh[lr]?|ohs|ovh\w*|overhead\w*|hihat\w*|hh|hats?|cymbals?|cym|platillos?|crash|ride",
     "percussion": r"perc\w*|congas?|bongos?|timbal\w*|cajon\w*|shakers?|tambourine|pandero|pandereta|pads?|spd|djembe"
-                  r"|cowbell|claps?|guiro|maracas?|claves",
+                  r"|cowbell|claps?|guiro|maracas?|claves|drums?|drm|drumkit|bateria",
     "tracks": r"pistas?|tracks?|trks?|loops?|playbacks?|sequences?|seq|secuencias?|stems?",
     "click": r"click\w*|clic|clk|metronom\w*|claqueta|metro",
     "voice": r"vox|voz|voces|voice\w*|vocal\w*|voc|vocs|vcl|lv|lvox|bgv\w*|coros?|choir|singers?|cantantes?",
@@ -211,7 +212,7 @@ class Basis:
 def basis_of(levels: list[float]) -> Basis:
     """The level each source is taken to have in the main mix. With fewer than half of the sources above -40 dB
     there is no main mix yet and every source is taken at -10 dB. Otherwise one that is below -40 uses the median
-    of those above."""
+    of those above (this only matters for the player's own channels: others that are down are left alone)."""
     above = [x for x in levels if x > MIX_THRESHOLD_DB]
     if not levels or len(above) * 2 < len(levels):
         return Basis("fixed", len(above), len(levels), None, [NO_MIX_DB] * len(levels))
@@ -308,8 +309,6 @@ def solve_sends(units: list[Unit]) -> float:
             u.new_tap, post = "PRE", False
         elif u.tap == "GRP":
             u.tap_note = "tap follows the bus setting; treated as pre-fader"
-        elif u.tap not in ("PRE", "POST"):
-            u.tap_note = f"tap is {u.tap} (before the fader); left as it is"
         if post:
             u.follows_main = True
             if u.actual <= FLOOR_DB:
@@ -333,7 +332,7 @@ def solve_sends(units: list[Unit]) -> float:
 
 def heard_level(level: float, on: bool, tap: str, actual: float) -> float | None:
     """What a send is heard at, in dB: None when off, or when it follows a channel that is down (unknown)."""
-    if not on or level <= FLOOR_DB:
+    if not on or level <= SILENT_DB:
         return -math.inf
     if tap == "POST":
         return None if actual <= FLOOR_DB else level + actual
@@ -372,7 +371,13 @@ def describe_differences(player: str, entries: list[dict[str, Any]]) -> list[str
         key = (e["instrument"], e["own"])
         groups.setdefault(key, []).append(mine)
         wanted[key] = choice
-    out = []
+    # "Everything 3 dB lower" is one remark, not one for each instrument
+    gaps = [v - wanted[k].value for k, vs in groups.items() for v in vs  # type: ignore[operator]
+            if v is not None and wanted[k].value is not None and not wanted[k].rel_own]
+    overall = step(statistics.median(gaps)) if len(gaps) > 2 else 0.0
+    overall = overall if abs(overall) >= 1 else 0.0
+    out = [f"the whole mix {abs(overall):g} dB {'louder' if overall > 0 else 'quieter'} than the recipe; besides that:"
+           ] if overall else []
     for (instrument, own), values in groups.items():
         label = ("own " if own else "") + instrument
         want = wanted[(instrument, own)].value
@@ -381,7 +386,7 @@ def describe_differences(player: str, entries: list[dict[str, Any]]) -> list[str
             if want is not None:
                 out.append(f"{label} is off; the recipe has it at {want:+g} dB")
             continue
-        avg = sum(mine) / len(mine)
+        avg = sum(mine) / len(mine) - (0 if wanted[(instrument, own)].rel_own else overall)
         if want is None:
             out.append(f"{label} is on at {avg:+.1f} dB; the recipe has it off")
         elif abs(avg - want) >= 1:

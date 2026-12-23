@@ -42,7 +42,7 @@ NAMES = [
     ("Click Track", "click"),
     # not placed: short tokens must not match inside other words
     ("Ohio", None), ("Analog", None), ("Snore", None), ("Acid", None), ("Banana", None), ("Keyboardist's Wife", "keys"),
-    ("Ana", None), ("Ch07", None), ("", None), ("Drums", None), ("Bassoon", None), ("Tombola", None),
+    ("Ana", None), ("Ch07", None), ("", None), ("Drums", "percussion"), ("DRM PLL", "percussion"), ("Bassoon", None), ("Tombola", None),
     ("Padre", None), ("Hostel", None), ("Caja Fuerte", "snare"),
 ]
 
@@ -116,9 +116,9 @@ EXPECTED: dict[str, dict[str, float | None]] = {
     "drummer": {"own": 3, "guitar": -8, "keys": -6, "voice": -5, "bass": 0, "kick": 3, "snare": 3, "toms": 3,
                 "overheads": 3, "percussion": -6, "tracks": -4, "speech": -10},
     "bassist": {"own": 5, "guitar": -6, "keys": -4, "voice": -5, "kick": -2, "snare": -2, "toms": -8,
-                "overheads": -8, "percussion": -8, "tracks": -5, "speech": -10, "bass": None},
+                "overheads": -8, "percussion": -8, "tracks": -5, "speech": -10, "bass": -6},
     "keys": {"own": 5, "guitar": -6, "voice": -4, "bass": -4, "kick": -8, "snare": -8, "toms": -10,
-             "overheads": -10, "percussion": -10, "tracks": -5, "speech": -10, "keys": None},
+             "overheads": -10, "percussion": -10, "tracks": -5, "speech": -10, "keys": -6},
     "speaker": {"own": 3, "tracks": -10, "keys": -10},
 }
 CLICK = {"guitarist": -8, "singer": -12, "drummer": 0, "bassist": -8, "keys": -8, "speaker": None}
@@ -223,27 +223,67 @@ def test_other_taps_are_treated_as_pre_and_reported(tools, sim: Simulator) -> No
     assert sim.tokens("/ch/01/mix/03")[3] == "EQ->" and sim.tokens("/ch/01/mix/03")[1] == "-1.0"
     assert sim.tokens("/ch/02/mix/03")[3] == "GRP" and sim.tokens("/ch/02/mix/03")[1] == "-14.0"
     assert sim.tokens("/ch/03/mix/03")[3] == "PRE"
-    assert any("EQ->" in w for w in result["warnings"]) and any("bus setting" in w for w in result["warnings"])
+    assert rows(result)["Gtr Ana"]["tap"] == "EQ->" and any("bus setting" in w for w in result["warnings"])
 
 
-def test_a_post_send_of_a_channel_with_its_fader_down_is_reported_not_written(tools, sim: Simulator) -> None:
-    channels(sim, {1: "Gtr Ana", 2: "Kick"}, fader=-6.0)
-    sim.set("/ch/02/mix/fader -oo")
+def test_a_parked_channel_stays_out_of_the_ears(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Snare", 4: "Vox 1"}, fader={1: -6.0, 2: -6.0, 3: -50.0, 4: -90.0})
     bus(sim, 3, "Ana")
-    sim.set("/ch/02/mix/04/on ON")
-    sim.set("/ch/02/mix/04/level -9.0")
     result = tools["x32_in_ears"]("Ana", "guitarist")
-    assert sim.tokens("/ch/02/mix/03")[:2] == ["OFF", "-oo"]
-    assert any("Kick" in w and "fader is down" in w for w in result["warnings"])
+    assert send(sim, 2, 3) == -14.0 and send(sim, 3, 3) == send(sim, 4, 3) == float("-inf")
+    assert {u["name"] for u in result["untouched"] if "fader is down" in u["reason"]} == {"Snare", "Vox 1"}
 
 
-def test_a_low_channel_with_a_post_send_is_capped_and_reported(tools, sim: Simulator) -> None:
-    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Snare"}, fader={1: -6.0, 2: -6.0, 3: -50.0})
+def test_the_click_is_sent_even_though_it_is_not_in_the_main_mix(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Click"}, fader={1: -6.0, 2: -6.0, 3: -90.0})
     bus(sim, 3, "Ana")
-    sim.set("/ch/03/mix/04/on ON")
-    sim.set("/ch/03/mix/04/level -9.0")
+    tools["x32_in_ears"]("Ana", "guitarist")
+    assert send(sim, 3, 3) == send(sim, 1, 3) - 8
+
+
+def test_an_overall_level_change_is_one_remark() -> None:
+    entries = [{"name": n, "instrument": n, "own": False, "offset": band.RECIPES["guitarist"][n] - 3 + (4 if n == "keys" else 0)}
+               for n in ("keys", "voice", "bass", "kick", "snare")]
+    assert band.describe_differences("guitarist", entries) == [
+        "the whole mix 3 dB quieter than the recipe; besides that:", "keys 4 dB louder than the recipe"]
+
+
+def test_a_channel_without_input_is_left_alone(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "VOX 4"}, fader=-6.0)
+    sim.set("/ch/03/config/source 0")
+    bus(sim, 3, "Ana")
     result = tools["x32_in_ears"]("Ana", "guitarist")
-    assert sim.tokens("/ch/03/mix/03")[1] == "+10.0"
+    assert send(sim, 3, 3) == float("-inf")
+    assert any(u["name"] == "VOX 4" and "no input" in u["reason"] for u in result["untouched"])
+
+
+def test_channels_named_after_remembered_musicians_are_recognised(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Ana", 2: "Leo", 3: "Kick"}, fader=-6.0)
+    bus(sim, 3, "Ana")
+    bus(sim, 5, "Leo")
+    assert "Leo" not in rows(tools["x32_in_ears"]("Ana", "singer"))
+    tools["x32_in_ears"]("Leo", "guitarist")
+    tools["x32_remember_musician"]("Leo", "guitarist")
+    assert rows(tools["x32_in_ears"]("Ana", "singer"))["Leo"]["instrument"] == "guitar"
+
+
+def test_a_post_send_of_the_own_channel_with_its_fader_down_is_reported_not_written(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Bass"}, fader={1: -90.0, 2: -6.0, 3: -6.0})
+    bus(sim, 3, "Ana")
+    sim.set("/ch/01/mix/04/on ON")
+    sim.set("/ch/01/mix/04/level -9.0")
+    result = tools["x32_in_ears"]("Ana", "guitarist")
+    assert sim.tokens("/ch/01/mix/03")[:2] == ["OFF", "-oo"]
+    assert any("Gtr Ana" in w and "fader is down" in w for w in result["warnings"])
+
+
+def test_a_low_own_channel_with_a_post_send_is_capped_and_reported(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Bass"}, fader={1: -50.0, 2: -6.0, 3: -6.0})
+    bus(sim, 3, "Ana")
+    sim.set("/ch/01/mix/04/on ON")
+    sim.set("/ch/01/mix/04/level -9.0")
+    result = tools["x32_in_ears"]("Ana", "guitarist")
+    assert sim.tokens("/ch/01/mix/03")[1] == "+10.0"
     assert any("capped" in w for w in result["warnings"])
 
 
@@ -321,13 +361,12 @@ def test_without_a_main_mix_every_channel_counts_as_minus_10(tools, sim: Simulat
     assert [send(sim, n, 3) for n in (1, 2, 3, 4)] == [-5.0, -18.0, -14.0, -16.0]
 
 
-def test_a_quiet_channel_uses_the_median_of_those_in_the_mix(tools, sim: Simulator) -> None:
-    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Bass", 4: "Pista", 5: "Congas"}, fader={1: -4, 2: -8, 3: -12, 4: -6, 5: -60})
+def test_a_quiet_own_channel_uses_the_median_of_those_in_the_mix(tools, sim: Simulator) -> None:
+    channels(sim, {1: "Gtr Ana", 2: "Kick", 3: "Bass", 4: "Pista"}, fader={1: -60, 2: -8, 3: -12, 4: -6})
     bus(sim, 3, "Ana")
     result = tools["x32_in_ears"]("Ana", "guitarist")
-    assert result["basis"]["median_above_-40_dB"] == -7.0
-    # the congas are not in the mix: median -7 plus the recipe's -10, and everything is 1 dB lower because the guitar was +1
-    assert result["ceiling_shift_db"] == 1.0 and send(sim, 5, 3) == -7 - 10 - 1
+    assert result["basis"]["median_above_-40_dB"] == -8.0
+    assert send(sim, 1, 3) == -8 + 5
 
 
 def test_the_loudest_send_never_goes_above_zero(tools, sim: Simulator) -> None:
@@ -630,7 +669,7 @@ def test_a_whole_church_band(tools, sim: Simulator) -> None:
     names = {u["name"] for u in result["untouched"]}
     assert "Talkback" in names and "Ambiente L" in names and "Stream L" in names and "Ch32" not in names
     assert got["Ana Vox"]["own"] and got["Voz Leo"]["instrument"] == "voice" and not got["Voz Leo"]["own"]
-    assert got["Pastor"]["instrument"] == "speech" and result["basis"]["mode"] == "main mix"
+    assert "Pastor" in names and result["basis"]["mode"] == "main mix"  # parked: fader down and muted
     assert result["write"]["changed"] is False
     done = tools["x32_in_ears"]("Ana", "singer")
     assert done["write"]["problems"] == []
@@ -639,7 +678,7 @@ def test_a_whole_church_band(tools, sim: Simulator) -> None:
     assert sends[16] > sends[17] > -90  # her own voice is the loudest thing she hears
     assert sends[16] == max(sends.values())
     assert sends[27] == sends[28] == sends[30] == float("-inf")
-    assert sends[24] == float("-inf") or sends[24] <= sends[16] - 12  # the click sits well under her own voice
+    assert sends[24] == sends[16] - 12  # the click sits well under her own voice
 
 
 def test_every_drum_is_the_drummers_own_and_the_click_follows_the_loudest(tools, sim: Simulator) -> None:
