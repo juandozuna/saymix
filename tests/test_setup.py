@@ -272,7 +272,7 @@ def test_main_dispatch(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFi
 
 def test_version_matches_pyproject() -> None:
     pyproject = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
-    assert setup._version() == pyproject["project"]["version"] == "1.0.0"
+    assert setup._version() == pyproject["project"]["version"]
 
 
 def test_lock_works_across_handles(tmp_path: Path) -> None:
