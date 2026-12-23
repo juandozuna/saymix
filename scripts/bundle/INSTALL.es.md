@@ -78,7 +78,7 @@ El registro de cambios y las instantáneas quedan en la carpeta `.x32_mcp` de tu
 
 - Solo se ha comprobado **una X32 con firmware 4.06** en hardware real.
 - La **Midas M32 no se ha probado**.
-- **Windows no se ha probado en un PC real** (se construye y comprueba automáticamente, pero no lo ha probado una persona).
+- **En Windows** el instalador y las pruebas pasan automáticamente, pero nadie lo ha usado todavía con una consola real.
 - En la X32 real solo se ejecutó: lectura, cambios sueltos, deshacer, guardar escenas, renombrar, envíos a bus y reordenar.
   Todo lo demás solo se ha ejecutado contra un simulador.
 - No puede actualizar el firmware de la consola ni leer una escena guardada sin cargarla.

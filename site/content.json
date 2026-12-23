@@ -17,7 +17,7 @@
    "github": "See the code on GitHub",
    "nav": "Main sections",
    "free_dl_note": "Free. Needs internet the first time.",
-   "win_warn": "The Windows installer has not been tested on a real Windows PC yet.",
+   "win_warn": "On Windows, the installer passes automated tests, but nobody has used it with a real console yet.",
    "mac": "Mac",
    "windows": "Windows",
    "reset": "Reset",
@@ -111,7 +111,7 @@
    "l5": "Other saved scenes keep the old channel order.",
    "l6": "Overwriting or deleting snippets and library presets can't be undone.",
    "l7": "The installer needs internet the first time.",
-   "l8": "The Windows installer has not been tested on a real Windows PC."
+   "l8": "On Windows, the installer passes automated tests, but nobody has used it with a real console yet."
   },
   "install": {
    "h": "Install in five steps",
@@ -221,7 +221,7 @@
    "github": "Ver el código en GitHub",
    "nav": "Secciones principales",
    "free_dl_note": "Gratis. Necesita internet la primera vez.",
-   "win_warn": "El instalador de Windows todavía no se ha probado en una PC con Windows real.",
+   "win_warn": "En Windows, el instalador pasa pruebas automáticas, pero nadie lo ha usado todavía con una consola real.",
    "mac": "Mac",
    "windows": "Windows",
    "reset": "Reiniciar",
@@ -315,7 +315,7 @@
    "l5": "Las otras escenas guardadas conservan el orden anterior de los canales.",
    "l6": "Sobrescribir o borrar snippets y presets de la biblioteca no se puede deshacer.",
    "l7": "El instalador necesita internet la primera vez.",
-   "l8": "El instalador de Windows no se ha probado en una PC con Windows real."
+   "l8": "En Windows, el instalador pasa pruebas automáticas, pero nadie lo ha usado todavía con una consola real."
   },
   "install": {
    "h": "Instala en cinco pasos",

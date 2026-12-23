@@ -78,7 +78,7 @@ Your change log and snapshots stay in the folder `.x32_mcp` in your user folder;
 
 - Only **one X32 with firmware 4.06** has been checked on real hardware.
 - The **Midas M32 has not been tested**.
-- **Windows has not been tested on a real PC** (it is built and checked automatically, but not by a person).
+- **On Windows** the installer and tests pass automatically, but nobody has used it with a real console yet.
 - Only these were run on the real X32: reading, single changes, undo, saving scenes, renaming, bus sends and reordering.
   Everything else has only run against a simulator.
 - It cannot update console firmware, and it cannot read a stored scene without loading it.

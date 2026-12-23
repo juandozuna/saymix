@@ -20,7 +20,8 @@ and no M32 has been tested; try them first when nothing is live.
 The zip contains step-by-step guides in English (`INSTALL.md`) and Spanish (`INSTALL.es.md`). Website:
 https://juandozuna.github.io/x32-mcp/
 
-Windows has not been tested on a real PC, and the Midas M32 has not been tested. To connect or disconnect later:
+On Windows the installer and tests pass automatically on GitHub, but nobody has used it with a real console yet. The Midas
+M32 has not been tested. To connect or disconnect later:
 `x32-mcp setup` and `x32-mcp setup --remove` (options: `--host`, `--apps`, `--yes`, `--lang en|es`).
 
 ## For developers
