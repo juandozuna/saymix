@@ -12,7 +12,8 @@ from x32_mcp import server
 from x32_mcp.console import Console
 
 # Tools that server.INSTRUCTIONS tells the agent to use, plus the ones the tests below call.
-NAMED_IN_INSTRUCTIONS = {"x32_overview", "x32_undo", "x32_history", "x32_snapshot", "x32_fade", "x32_swap_strips"}
+NAMED_IN_INSTRUCTIONS = {"x32_overview", "x32_undo", "x32_history", "x32_snapshot", "x32_fade", "x32_swap_strips",
+                         "x32_in_ears", "x32_remember_musician"}
 
 
 class Recorder:
@@ -42,6 +43,7 @@ def test_all_tools_are_listed_with_descriptions_and_valid_schemas(client: McpCli
     tools = client.tools()
     names = [tool.name for tool in tools]
     assert len(names) == len(set(names))
+    assert len(names) == 57
     assert NAMED_IN_INSTRUCTIONS <= set(names)
     for tool in tools:
         assert tool.name.startswith("x32_")
