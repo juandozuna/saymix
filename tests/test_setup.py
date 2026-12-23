@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import sys
 import tomllib
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def test_keeps_everything_else_and_backs_up(tmp_path: Path) -> None:
 def test_keeps_extra_env_and_never_adds_destructive(tmp_path: Path) -> None:
     path = tmp_path / "c.json"
     old = {"mcpServers": {"x32": {"command": "uv", "args": ["run"], "env": {
-        "X32_HOST": "10.0.0.1", "X32_ALLOW_DESTRUCTIVE": "1"}}}}
+        "X32_HOST": "192.168.1.20", "X32_ALLOW_DESTRUCTIVE": "1"}}}}
     path.write_text(json.dumps(old))
     change_server(path, "json", setup.build_entry(old["mcpServers"]["x32"], CMD, "192.168.1.50", 10023, False))
     env = json.loads(path.read_text())["mcpServers"]["x32"]["env"]
@@ -74,6 +75,7 @@ def test_broken_file_is_refused_and_untouched(tmp_path: Path, text: str) -> None
     assert path.read_text() == text and len(list(tmp_path.iterdir())) == 1
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need special rights on Windows")
 def test_symlink_is_followed_and_kept(tmp_path: Path) -> None:
     real = tmp_path / "dotfiles" / "real.json"
     real.parent.mkdir()
@@ -84,6 +86,7 @@ def test_symlink_is_followed_and_kept(tmp_path: Path) -> None:
     assert link.is_symlink() and "x32" in json.loads(real.read_text())["mcpServers"]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no Unix permission bits")
 def test_permissions_are_kept(tmp_path: Path) -> None:
     path = tmp_path / "c.json"
     path.write_text("{}")
@@ -115,7 +118,7 @@ command = "uv"
 startup_timeout_sec = 30
 
 [mcp_servers.x32.env]
-X32_HOST = "10.0.0.1"
+X32_HOST = "192.168.1.20"
 X32_ALLOW_DESTRUCTIVE = "1"
 
 # about the next table
