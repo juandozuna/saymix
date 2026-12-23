@@ -2,7 +2,7 @@
  "en": {
   "meta": {
    "title": "Saymix: control your Behringer X32 with AI | X32 MCP server",
-   "desc": "Free MCP server that lets Claude, Codex, Cursor and Gemini control a Behringer X32 mixer in plain words. Reorder channels, mix and save scenes. Mac and Windows.",
+   "desc": "Free X32 MCP server for Claude, Codex, Cursor and Gemini. Run a Behringer X32 in plain words: reorder channels, build in-ear mixes, save scenes. Mac and Windows.",
    "og_alt": "Eight colour-coded channel strips above the sentence: Move Vox 1 to channel 1."
   },
   "ui": {
@@ -33,7 +33,8 @@
    "install": "Install",
    "prompts": "Things to say",
    "faq": "Questions",
-   "help": "Troubleshooting"
+   "help": "Troubleshooting",
+   "ears": "In-ears"
   },
   "hero": {
    "c_h1": "Drag a channel. Nothing gets re-plugged.",
@@ -44,7 +45,7 @@
    "free": "Free",
    "mit": "MIT license, open source",
    "local": "Runs on your computer, no cloud service of its own",
-   "tools": "54 tools for mixing, routing, processing, scenes and recorder"
+   "tools": "57 tools for mixing, in-ears, routing, processing, scenes and recorder"
   },
   "demo": {
    "label": "Illustration, not a recording of a real console.",
@@ -164,7 +165,7 @@
    "p4": "Which channels are sending to bus 3, and how loud?",
    "p5": "Take a snapshot of the desk called before soundcheck.",
    "p6": "Fade the Choir to -10 dB over 5 seconds.",
-   "p7": "Mute the Choir.",
+   "p7": "Build in-ears for Ana, she sings, on bus 3. Show me first.",
    "p8": "Save the current mix as a new scene called Sunday AM.",
    "p9": "Show me what you changed, then undo the last change."
   },
@@ -201,7 +202,9 @@
    "q14": "Is this made by Behringer?",
    "a14": "No. It is an independent open-source project.",
    "q15": "Are there other MCP servers for the X32?",
-   "a15": "Yes, there are several open-source ones. Saymix focuses on reordering channels, undoing changes, and an installer for people who don't code."
+   "a15": "Yes, there are several open-source ones. Saymix focuses on reordering channels, in-ear mixes that remember each musician, undoing changes, and an installer for people who don't code.",
+   "q16": "Can AI set up in-ear monitor mixes on an X32?",
+   "a16": "Yes. Tell Saymix who the player is, what they play and which bus they use. It recognises channels by name, in English or Spanish, sets the levels for that kind of player, and remembers the final mix for the next show. It can't hear, so the player still says what they need."
   },
   "foot": {
    "mit": "Saymix is free software under the MIT license.",
@@ -211,12 +214,39 @@
   "end": {
    "h": "Next rehearsal, just ask.",
    "p": "Download it, try it with the PA off, and see your input list fall into place."
+  },
+  "ears": {
+   "h": "In-ear mixes that remember your band",
+   "p": "Say who plays what. Saymix builds a starting mix for that player, with their own instrument on top. After soundcheck, tell it to remember. At the next show it brings that mix back, even if the channels moved or they are on another bus.",
+   "say1": "“Build in-ears for Ana. She sings, on bus 3.”",
+   "say2": "“Remember Ana's mix.”",
+   "say3": "“Ana is on bus 7 tonight.”",
+   "n1": "It only touches that player's bus. Your main mix and everyone else's ears stay as they are, and one “undo” takes it back.",
+   "n2": "The click is never set louder than the player's own instrument. Talkback is never changed.",
+   "n3": "Names and mixes stay on your computer.",
+   "cap": "What each player hears at the start, if every channel is equally loud in the main mix",
+   "note": "Starting points, to adjust by ear. The guitarist's was set up on a real X32; the others haven't been tried with real players yet.",
+   "pick": "Choose a player",
+   "off": "off",
+   "guitarist": "Guitarist",
+   "singer": "Singer",
+   "drummer": "Drummer",
+   "bassist": "Bassist",
+   "keys": "Keys",
+   "i_voice": "Voice",
+   "i_guitar": "Guitar",
+   "i_keys": "Keys",
+   "i_bass": "Bass",
+   "i_drums": "Kick and snare",
+   "i_overheads": "Overheads",
+   "i_tracks": "Tracks",
+   "i_click": "Click"
   }
  },
  "es": {
   "meta": {
    "title": "Saymix: controla tu Behringer X32 con IA | Servidor MCP X32",
-   "desc": "Servidor MCP gratis para controlar una consola Behringer X32 con Claude, Codex, Cursor o Gemini. Reordena canales, mezcla y guarda escenas. Mac y Windows.",
+   "desc": "Servidor MCP gratis para la Behringer X32 con Claude, Codex, Cursor y Gemini. Reordena canales, arma mezclas in-ear y guarda escenas. Mac y Windows.",
    "og_alt": "Ocho canales de colores sobre la frase en inglés: Move Vox 1 to channel 1."
   },
   "ui": {
@@ -247,7 +277,8 @@
    "install": "Instalar",
    "prompts": "Qué decirle",
    "faq": "Preguntas",
-   "help": "Si algo falla"
+   "help": "Si algo falla",
+   "ears": "In-ears"
   },
   "hero": {
    "c_h1": "Arrastra un canal. Nada se vuelve a conectar.",
@@ -258,7 +289,7 @@
    "free": "Gratis",
    "mit": "Licencia MIT, código abierto",
    "local": "Corre en tu computadora, sin servicio en la nube propio",
-   "tools": "54 herramientas de mezcla, ruteo, procesamiento, escenas y grabador"
+   "tools": "57 herramientas de mezcla, in-ears, ruteo, procesamiento, escenas y grabador"
   },
   "demo": {
    "label": "Ilustración, no es la grabación de una consola real.",
@@ -378,7 +409,7 @@
    "p4": "¿Qué canales están enviando al bus 3 y a qué nivel?",
    "p5": "Guarda una copia de la consola que se llame antes de la prueba de sonido.",
    "p6": "Baja el Coro a -10 dB en 5 segundos.",
-   "p7": "Pon el Coro en mute.",
+   "p7": "Arma los in-ears de Ana, canta, en el bus 3. Primero muéstrame.",
    "p8": "Guarda la mezcla actual como una escena nueva llamada Domingo AM.",
    "p9": "Muéstrame qué cambiaste y luego deshaz el último cambio."
   },
@@ -415,7 +446,9 @@
    "q14": "¿Lo hace Behringer?",
    "a14": "No. Es un proyecto independiente de código abierto.",
    "q15": "¿Hay otros servidores MCP para la X32?",
-   "a15": "Sí, hay varios de código abierto. Saymix se centra en reordenar canales, deshacer cambios y tener un instalador para quien no programa."
+   "a15": "Sí, hay varios de código abierto. Saymix se centra en reordenar canales, mezclas in-ear que recuerdan a cada músico, deshacer cambios y un instalador para quien no programa.",
+   "q16": "¿Puede la IA armar mezclas in-ear en una X32?",
+   "a16": "Sí. Dile a Saymix quién es el músico, qué toca y qué bus usa. Reconoce los canales por su nombre, en inglés o en español, pone los niveles para ese tipo de músico y recuerda la mezcla final para el próximo show. No puede oír, así que el músico sigue diciendo lo que necesita."
   },
   "foot": {
    "mit": "Saymix es software libre con licencia MIT.",
@@ -425,6 +458,33 @@
   "end": {
    "h": "En el próximo ensayo, solo pídelo.",
    "p": "Descárgalo, pruébalo con el PA apagado y mira cómo se ordena tu lista de entradas."
+  },
+  "ears": {
+   "h": "Mezclas in-ear que recuerdan a tu banda",
+   "p": "Di quién toca qué. Saymix arma una mezcla inicial para ese músico, con su instrumento por encima. Después de la prueba de sonido, dile que la recuerde. En el próximo show la trae de vuelta, aunque los canales hayan cambiado o esté en otro bus.",
+   "say1": "“Arma los in-ears de Ana. Canta, en el bus 3.”",
+   "say2": "“Recuerda la mezcla de Ana.”",
+   "say3": "“Ana está hoy en el bus 7.”",
+   "n1": "Solo toca el bus de ese músico. Tu mezcla principal y los in-ears de los demás quedan igual, y un solo “deshaz” lo revierte.",
+   "n2": "El click nunca queda más fuerte que el instrumento del músico. El talkback no se toca.",
+   "n3": "Los nombres y las mezclas se quedan en tu computadora.",
+   "cap": "Lo que oye cada músico al empezar, si todos los canales suenan igual en la mezcla principal",
+   "note": "Son puntos de partida, para ajustar de oído. El del guitarrista se configuró en una X32 real; los demás todavía no se han probado con músicos.",
+   "pick": "Elige un músico",
+   "off": "apagado",
+   "guitarist": "Guitarrista",
+   "singer": "Cantante",
+   "drummer": "Baterista",
+   "bassist": "Bajista",
+   "keys": "Tecladista",
+   "i_voice": "Voz",
+   "i_guitar": "Guitarra",
+   "i_keys": "Teclas",
+   "i_bass": "Bajo",
+   "i_drums": "Bombo y caja",
+   "i_overheads": "Overheads",
+   "i_tracks": "Pistas",
+   "i_click": "Click"
   }
  }
 }

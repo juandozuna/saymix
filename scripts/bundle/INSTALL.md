@@ -39,6 +39,7 @@ Open the AI app and say:
 - "Which channels are muted?"
 - "Take a snapshot of the desk before we start."
 - "Move channel 12 to position 5." (Ask for a dry run first: "show me what would change".)
+- "Build in-ears for Ana. She sings, on bus 3." After soundcheck: "Remember Ana's mix."
 - "Undo the last change."
 
 If a result mentions "problems", the console ignored part of the request. Tell the assistant to report them.

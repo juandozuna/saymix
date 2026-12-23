@@ -1,16 +1,20 @@
 """Builds the website in docs/ from content.json (all text) and template.html.
 
 One page per language (docs/index.html, docs/es/index.html) so search engines can index both, plus sitemap.xml and
-llms.txt. Run: python3 site/build.py
+llms.txt. Run: uv run python site/build.py
 """
 import datetime
 import html
 import json
 import pathlib
 import re
+import sys
 import tomllib
 
 H = pathlib.Path(__file__).parent
+sys.path.insert(0, str(H.parent / "src"))
+from x32_mcp.band import RECIPES, OwnRel
+
 C = json.loads((H / "content.json").read_text(encoding="utf-8"))
 
 def flat(d, p=""):
@@ -56,7 +60,7 @@ def lis(prefix, n, cls=""):
     return "\n".join(f'<li{c}><span data-i="{prefix}{i}"></span></li>' for i in range(n))
 
 MACROS = {
- "{{FAQ}}": lambda: details("faq", 16, "qa"),
+ "{{FAQ}}": lambda: details("faq", 17, "qa"),
  "{{HELP}}": lambda: details("help", 4, "qa"),
  "{{PROMPTS}}": lambda: prompts("prompt"),
  "{{LIMITS}}": lambda: lis("limits.l", 9),
@@ -97,6 +101,20 @@ document.addEventListener('click',e=>{
  if(!saved&&want!==mine)$('#other').hidden=false}
 """
 
+def ears():
+    """What each player hears, from the real recipes, in dB from their own instrument."""
+    rows = {"voice": "voice", "guitar": "guitar", "keys": "keys", "bass": "bass", "drums": "kick", "overheads": "overheads",
+            "tracks": "tracks", "click": "click"}
+    own = {"guitarist": "guitar", "singer": "voice", "drummer": "drums", "bassist": "bass", "keys": "keys"}
+    out = {}
+    for player, mine in own.items():
+        recipe = RECIPES[player]
+        level = {row: 0 if row == mine else recipe[key].delta if isinstance(recipe[key], OwnRel) else recipe[key] - recipe["own"]
+                 for row, key in rows.items()}
+        out[player] = {"own": mine, "level": level}
+    return json.dumps(out)
+
+
 def structured_data(code, text):
     app = {
         "@type": "SoftwareApplication", "@id": SITE + "#app", "name": "Saymix", "description": text["hero.what"],
@@ -104,12 +122,12 @@ def structured_data(code, text):
         "operatingSystem": "macOS, Windows", "softwareVersion": VERSION, "downloadUrl": ZIP, "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
         "license": "https://opensource.org/license/mit", "sameAs": REPO, "inLanguage": ["en", "es"],
-        "featureList": [text["reorder.h"], text["trust.tools"], text["safe.i2t"], text["safe.i3t"]],
+        "featureList": [text["reorder.h"], text["ears.h"], text["trust.tools"], text["safe.i2t"], text["safe.i3t"]],
         "author": {"@type": "Person", "name": "Juan Ozuna", "url": "https://github.com/juandozuna"},
     }
     faq = {"@type": "FAQPage", "url": URLS[code] + "#faq", "inLanguage": code, "mainEntity": [
         {"@type": "Question", "name": text[f"faq.q{i}"], "acceptedAnswer": {"@type": "Answer", "text": text[f"faq.a{i}"]}}
-        for i in range(16)]}
+        for i in range(17)]}
     return json.dumps({"@context": "https://schema.org", "@graph": [app, faq]}, ensure_ascii=False).replace("<", "\\u003c")
 
 
@@ -123,8 +141,8 @@ def build(code):
         src = src.replace(key, make())
     for key, value in page.items():
         src = src.replace("{{" + key + "}}", value)
-    used = {k: v for k, v in text.items() if k.startswith("demo.") or k in ("ui.copy", "ui.copied")}
-    src = src.replace("/*COMMON_JS*/", COMMON.replace("__DICT__", json.dumps(used, ensure_ascii=False)))
+    used = {k: v for k, v in text.items() if k.startswith(("demo.", "ears.")) or k in ("ui.copy", "ui.copied")}
+    src = src.replace("__EARS__", ears()).replace("/*COMMON_JS*/", COMMON.replace("__DICT__", json.dumps(used, ensure_ascii=False)))
     src = re.sub(r'<(\w+)([^<>]*?\sdata-i="([\w.]+)"[^<>]*)></\1>', lambda m: f"<{m[1]}{m[2]}>{text[m[3]]}</{m[1]}>", src)
 
     def attributes(m):
@@ -154,7 +172,7 @@ def build_sitemap():
 def build_llms():
     text = D["en"]
     section = lambda prefix, n: "\n".join(f"- {text[f'{prefix}{i}']}" for i in range(n))
-    faq = "\n\n".join(f"### {text[f'faq.q{i}']}\n{text[f'faq.a{i}']}" for i in range(16))
+    faq = "\n\n".join(f"### {text[f'faq.q{i}']}\n{text[f'faq.a{i}']}" for i in range(17))
     (H.parent / "docs" / "llms.txt").write_text(f"""# Saymix
 
 > {text['hero.what']}
@@ -166,6 +184,9 @@ def build_llms():
 
 ## {text['reorder.h']}
 {text['reorder.p']} {text['reorder.proof']} {text['reorder.proof_note']}
+
+## {text['ears.h']}
+{text['ears.p']} {text['ears.n1']} {text['ears.n2']} {text['ears.note']}
 
 ## Limits
 {section('limits.l', 9)}

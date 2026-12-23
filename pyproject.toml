@@ -1,6 +1,6 @@
 [project]
 name = "saymix"
-version = "1.0.0"
+version = "1.1.0"
 description = "Saymix, an X32 MCP server: control a Behringer X32 mixer from AI apps in plain words"
 readme = "README.md"
 license = "MIT"

@@ -33,7 +33,7 @@ M32 has not been tested. To connect or disconnect later:
 
 ## For developers
 
-The website is built from `site/` with `python3 site/build.py` (writes `docs/index.html`).
+The website is built from `site/` with `uv run python site/build.py` (writes `docs/index.html`).
 Build the download with `bash scripts/build_bundle.sh` (writes `dist/saymix.zip` and `dist/SHA256SUMS.txt`).
 
 ## Run
@@ -55,6 +55,15 @@ Example client entry (Claude, Cursor, Gemini):
 {"mcpServers": {"x32": {"command": "uv", "args": ["run", "--directory", "/path/to/x32_mcp", "saymix"],
                         "env": {"X32_HOST": "192.168.1.50"}}}}
 ```
+
+## In-ear mixes that remember the band
+
+- `x32_in_ears` builds a monitor mix for a guitarist, singer, drummer, bassist, keys player or speaker. It recognises
+  channels by name (English and Spanish), works from your main mix, and only touches that player's bus.
+- `x32_remember_musician` saves what the player ended up with. Next time `x32_in_ears` brings it back by instrument and
+  name, on any channel order and any bus. `x32_musicians` lists or forgets them. The file stays on your computer.
+- The starting levels are in `src/x32_mcp/band.py`. The guitarist's was set up on a real desk, the others are untested.
+- Parked channels, channels without an input, talkback and crowd mics are left alone and reported.
 
 ## Reordering
 

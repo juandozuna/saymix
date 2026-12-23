@@ -39,6 +39,7 @@ Abre la aplicación de IA y di:
 - "¿Qué canales están en mute?"
 - "Guarda una copia de la consola antes de empezar."
 - "Mueve el canal 12 a la posición 5." (Pide antes una simulación: "enséñame qué cambiaría".)
+- "Arma los in-ears de Ana. Canta, en el bus 3." Después de la prueba de sonido: "Recuerda la mezcla de Ana."
 - "Deshaz el último cambio."
 
 Si un resultado menciona "problems", la consola ignoró parte de la petición. Pide al asistente que lo cuente.

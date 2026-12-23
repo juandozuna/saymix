@@ -96,7 +96,7 @@ h1{font:900 clamp(54px,9.2vw,118px)/.92 var(--fd);letter-spacing:-.005em;max-wid
 .blk:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
 .blk.drag{cursor:grabbing;transition:transform .2s,box-shadow .2s;z-index:5;transform:scale(1.04) rotate(-1.2deg);box-shadow:8px 10px 0 var(--ink)}
 .blk.hot{box-shadow:5px 5px 0 var(--ink)}
-.c-rd{--c:#ff5266}.c-bl{--c:#6f93ff}.c-gn{--c:#47e592}.c-wh{--c:#ffffff}.c-cy{--c:#4fdcee}.c-mg{--c:#ff7de6}
+.c-y{--c:#ffd60a}.c-rd{--c:#ff5266}.c-bl{--c:#6f93ff}.c-gn{--c:#47e592}.c-wh{--c:#ffffff}.c-cy{--c:#4fdcee}.c-mg{--c:#ff7de6}
 .snum{position:absolute;left:0;top:calc(var(--s)*64px);height:58px;width:34px;display:grid;place-items:center;font:900 28px/1 var(--fd);background:var(--ink);color:var(--y);border-radius:6px}
 @media(min-width:720px){
  .blk{left:calc(var(--s)*12.5%);right:auto;width:calc(12.5% - 8px);top:0;height:112px;flex-direction:column;align-items:stretch;justify-content:space-between;padding:10px 10px 8px;gap:4px;touch-action:none}
@@ -151,6 +151,16 @@ h3{font:800 28px/1 var(--fd);letter-spacing:.01em}
 .notes{margin-top:26px;display:grid;gap:12px;max-width:36em}
 .notes p{border-left:6px solid var(--y);padding-left:16px}
 
+.says{display:grid;gap:10px;margin-top:26px;justify-items:start}
+.says li{background:var(--ink);color:var(--y);font:800 clamp(22px,2.2vw,28px)/1.1 var(--fd);padding:12px 18px;border-radius:18px 18px 18px 4px}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.players .tbtn[aria-pressed=true]{background:var(--blue);border-color:var(--ink);color:#fff}
+.ears{display:grid;gap:8px;margin-bottom:16px}
+.ears div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;align-items:center}
+.ears dt{font-weight:700;font-size:16px}
+.ears dd{height:34px;position:relative}
+.ears i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border:3px solid var(--ink);border-radius:5px;transition:width .35s cubic-bezier(.6,0,.2,1)}
+.ears span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700;font-size:15px}
 .safe{display:grid;gap:0;margin-top:20px}
 .safe li{display:grid;gap:6px 40px;padding:24px 0;border-top:2px solid rgba(255,255,255,.28)}
 @media(min-width:860px){.safe li{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:baseline}}
@@ -230,6 +240,7 @@ footer a{color:var(--y);font-weight:600}
     <nav data-i-aria="ui.nav">
       <a href="#how" data-i="nav.how"></a>
       <a href="#reorder" data-i="nav.reorder"></a>
+      <a href="#ears" data-i="nav.ears"></a>
       <a href="#safe" data-i="nav.safe"></a>
       <a href="#limits" data-i="nav.limits"></a>
       <a href="#install" data-i="nav.install"></a>
@@ -295,6 +306,27 @@ footer a{color:var(--y);font-weight:600}
   <div style="padding-top:12px">
     <p class="tape-h" data-i="reorder.travels"></p>
     <ul class="tape">{{TRAVELS}}</ul>
+  </div>
+</div></div>
+
+<div class="band off" id="ears"><div class="wrap rgrid">
+  <div>
+    <h2 data-i="ears.h"></h2>
+    <p class="lead" data-i="ears.p"></p>
+    <ol class="says"><li data-i="ears.say1"></li><li data-i="ears.say2"></li><li data-i="ears.say3"></li></ol>
+    <div class="notes"><p data-i="ears.n1"></p><p data-i="ears.n2"></p><p data-i="ears.n3"></p></div>
+  </div>
+  <div class="mixer">
+    <p class="tape-h" id="earcap" data-i="ears.cap"></p>
+    <div class="players" role="group" data-i-aria="ears.pick">
+      <button type="button" class="tbtn" data-player="guitarist" data-i="ears.guitarist"></button>
+      <button type="button" class="tbtn" data-player="singer" data-i="ears.singer"></button>
+      <button type="button" class="tbtn" data-player="drummer" data-i="ears.drummer"></button>
+      <button type="button" class="tbtn" data-player="bassist" data-i="ears.bassist"></button>
+      <button type="button" class="tbtn" data-player="keys" data-i="ears.keys"></button>
+    </div>
+    <dl class="ears" id="earrows" aria-labelledby="earcap"></dl>
+    <p class="proof-n" data-i="ears.note"></p>
   </div>
 </div></div>
 
@@ -419,6 +451,12 @@ track.addEventListener('keydown',e=>{
  e.preventDefault();touched=true;np=Math.max(0,Math.min(7,np));if(moveTo(id,np))b.focus();
 });
 /* buttons */
+/* in-ear recipes */
+const EARS=__EARS__,ECOL={voice:'cy',guitar:'y',keys:'gn',bass:'bl',drums:'rd',overheads:'rd',tracks:'mg',click:'wh'},erows=$('#earrows');
+erows.innerHTML=Object.keys(ECOL).map(k=>'<div data-row="'+k+'"><dt>'+t('ears.i_'+k)+'</dt><dd class="c-'+ECOL[k]+'"><i></i><span></span></dd></div>').join('');
+function player(p){const m=EARS[p];$$('[data-player]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.player===p)));
+ $$('[data-row]').forEach(r=>{const v=m.level[r.dataset.row];$('i',r).style.setProperty('--w',Math.max(16,100+v*4.6)+'%');$('span',r).textContent=(v>0?'+':v<0?'\u2212':'')+Math.abs(v)+' dB'})}
+$$('[data-player]').forEach(b=>b.addEventListener('click',()=>player(b.dataset.player)));player('guitarist');
 $('#reset').addEventListener('click',()=>{order=[0,1,2,3,4,5,6,7];layout();aria();blks.forEach(b=>b.classList.remove('hot'));idle();srsay.textContent=''});
 $('#auto').addEventListener('click',()=>{touched=true;const id=order[order.length-1];moveTo(id,0)});
 blks.forEach(b=>{const n=$('.nm',b);n.textContent=t(n.dataset.i)});

@@ -4,11 +4,14 @@
 
 - Website: https://juandozuna.github.io/saymix/ (Spanish: https://juandozuna.github.io/saymix/es/)
 - Code: https://github.com/juandozuna/saymix
-- Download, version 1.0.0: https://github.com/juandozuna/saymix/releases/latest/download/saymix.zip
+- Download, version 1.1.0: https://github.com/juandozuna/saymix/releases/latest/download/saymix.zip
 - Install guide: https://github.com/juandozuna/saymix/blob/main/scripts/bundle/INSTALL.md
 
 ## Reorder X32 channels without re-plugging a thing
 The X32 has no single “move channel” command that a program can send. Saymix moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is. A real 32-channel move kept all 32 sources and all 512 bus sends identical. Tried on one X32 with firmware 4.06.
+
+## In-ear mixes that remember your band
+Say who plays what. Saymix builds a starting mix for that player, with their own instrument on top. After soundcheck, tell it to remember. At the next show it brings that mix back, even if the channels moved or they are on another bus. It only touches that player's bus. Your main mix and everyone else's ears stay as they are, and one “undo” takes it back. The click is never set louder than the player's own instrument. Talkback is never changed. Starting points, to adjust by ear. The guitarist's was set up on a real X32; the others haven't been tried with real players yet.
 
 ## Limits
 - Changes reach the PA immediately, with no “are you sure?”. Try it when nothing is live.
@@ -68,4 +71,7 @@ No. The installer does the setup. The only thing you type is one line in Termina
 No. It is an independent open-source project.
 
 ### Are there other MCP servers for the X32?
-Yes, there are several open-source ones. Saymix focuses on reordering channels, undoing changes, and an installer for people who don't code.
+Yes, there are several open-source ones. Saymix focuses on reordering channels, in-ear mixes that remember each musician, undoing changes, and an installer for people who don't code.
+
+### Can AI set up in-ear monitor mixes on an X32?
+Yes. Tell Saymix who the player is, what they play and which bus they use. It recognises channels by name, in English or Spanish, sets the levels for that kind of player, and remembers the final mix for the next show. It can't hear, so the player still says what they need.
