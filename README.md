@@ -7,14 +7,14 @@ Status: checked on an X32 with firmware 4.06: reading, single writes, undo, scen
 reordering (a full 32-channel move kept every source and send). The remaining tools have only run against the simulator,
 and no M32 has been tested; try them first when nothing is live.
 
-**Changes reach the PA immediately. There are no confirmations.** Every change is verified, logged and can be undone.
+**Changes reach the PA immediately. There are no confirmations.** Changes are verified and logged, and nearly all can be undone.
 
 ## Install (for sound engineers)
 
-1. Download **[x32-mcp.zip](https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip)** and unzip it.
+1. Quit the AI apps you want to connect. Download **[x32-mcp.zip](https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip)** and unzip it.
 2. Mac: open Terminal, type `bash ` (with a space), drag `install-mac.sh` into the window, press Enter.
    Windows: right-click `install-windows.ps1` > Run with PowerShell.
-3. Pick your console and your AI apps (Claude Desktop, Claude Code, Codex, Cursor, Gemini CLI), restart the app and say
+3. Pick your console and your AI apps (Claude Desktop, Claude Code, Codex, Cursor, Gemini CLI), open the app and say
    "Give me an overview of my X32".
 
 The zip contains step-by-step guides in English (`INSTALL.md`) and Spanish (`INSTALL.es.md`). Website:
@@ -25,6 +25,7 @@ Windows has not been tested on a real PC, and the Midas M32 has not been tested.
 
 ## For developers
 
+The website is built from `site/` with `python3 site/build.py` (writes `docs/index.html`).
 Build the download with `bash scripts/build_bundle.sh` (writes `dist/x32-mcp.zip` and `dist/SHA256SUMS.txt`).
 
 ## Run

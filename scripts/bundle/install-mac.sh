@@ -8,8 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 # Spanish when the Mac is set to Spanish, English otherwise.
 LANG_CODE=en
-case "${X32_LANG:-$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p)}" in
-  *es*|*ES*) LANG_CODE=es ;;
+case "${X32_LANG:-$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | tr -d ' "')}" in
+  es*) LANG_CODE=es ;;
 esac
 say() { if [ "$LANG_CODE" = es ]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
 die() { echo; say "ERROR: $1" "ERROR: $2"; exit 1; }

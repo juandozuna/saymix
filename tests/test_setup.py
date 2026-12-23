@@ -281,3 +281,10 @@ def test_lock_works_across_handles(tmp_path: Path) -> None:
     lock = DeskLock(tmp_path / "desk.lock")
     with lock, lock:
         assert os.path.exists(tmp_path / "desk.lock")
+
+
+def test_every_network_of_this_computer_is_searched():
+    mac = "inet 127.0.0.1 netmask 0xff000000\ninet 10.2.0.7 netmask 0xffffff00 broadcast 10.2.0.255\ninet 192.168.1.9"
+    windows = "IPv4 Address. . : 172.20.3.4\n Subnet Mask . . : 255.255.255.0\n Default Gateway . : 172.20.3.1"
+    assert setup.local_prefixes(mac) == ["10.2.0", "192.168.1"]
+    assert setup.local_prefixes(windows) == ["172.20.3"]

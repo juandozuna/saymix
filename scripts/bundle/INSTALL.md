@@ -4,7 +4,7 @@ X32 MCP lets an AI assistant (Claude, Codex, Cursor, Gemini CLI) look at and con
 read channel names and levels, move channels, change sends, save scenes.
 
 **Changes reach the PA immediately and are not confirmed.** Try it first with the system off or the main outputs muted.
-Every change is logged and can be undone ("undo that").
+Changes are logged and nearly all can be undone ("undo that").
 
 ## Before you start
 
@@ -15,17 +15,17 @@ Every change is logged and can be undone ("undo that").
 
 ## Install on a Mac
 
-1. Unzip the download (double-click `x32-mcp.zip`). Keep the folder `x32-mcp` together.
+1. Quit the AI apps you want to connect, so they cannot overwrite the new settings. Unzip the download (double-click `x32-mcp.zip`). Keep the folder `x32-mcp` together.
 2. Open **Terminal** (Cmd+Space, type "Terminal").
 3. Type `bash ` (with a space after it), **drag the file `install-mac.sh` from the folder into the Terminal window**, press **Enter**.
    (Running it this way stops macOS from blocking a downloaded script.)
 4. If it says it needs `uv` (a small free tool that installs Python programs), type `y` and Enter.
 5. Pick your console from the list (or type its IP address) and choose the AI apps to connect (Enter = all found).
-6. Quit the AI app completely and open it again.
+6. Open the AI app again.
 
 ## Install on Windows
 
-1. Unzip the download (right-click `x32-mcp.zip` > Extract All).
+1. Quit the AI apps you want to connect. Unzip the download (right-click `x32-mcp.zip` > Extract All).
 2. Right-click `install-windows.ps1` > **Run with PowerShell**.
 3. If Windows blocks it, open PowerShell in that folder and run:
    `powershell -ExecutionPolicy Bypass -File install-windows.ps1`

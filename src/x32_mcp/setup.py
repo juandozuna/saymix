@@ -10,8 +10,10 @@ import contextlib
 import json
 import locale
 import os
+import re
 import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -64,10 +66,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "none": "Ninguna consola respondio.",
         "pick": "Numero de tu consola, o escribe su direccion IP [{default}]: ",
         "type_ip": "Escribe la direccion IP de la consola (en la consola: Setup > Network): ",
-        "no_answer": "{host} no respondio. Revisa la direccion y que este ordenador este en la misma red.",
+        "no_answer": "{host} no respondio. Revisa la direccion y que esta computadora este en la misma red.",
         "use_anyway": "Usarla de todos modos? [s/N] ",
         "answers": "{host} respondio: {name} ({model}, firmware {fw})",
-        "apps_found": "Aplicaciones de IA encontradas en este ordenador:",
+        "apps_found": "Aplicaciones de IA encontradas en esta computadora:",
         "no_apps": "No se encontro ninguna aplicacion de IA compatible. Instala una y vuelve a ejecutar esto.",
         "which_apps": "Cuales conectar? Numeros separados por comas, Enter para todas [{default}]: ",
         "backup": "copia de seguridad: {path}",
@@ -149,31 +151,33 @@ def ask_xinfo(targets: Iterable[str], port: int = PORT, wait: float = 1.0) -> li
     return list(found.values())
 
 
-def local_prefix() -> str | None:
-    """First three numbers of this computer's address, like '192.168.1'. Sends nothing."""
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        sock.connect(("192.0.2.1", 9))  # a UDP connect only picks the route, no packet leaves
-        return sock.getsockname()[0].rpartition(".")[0] or None
-    except OSError:
-        return None
-    finally:
-        sock.close()
+def local_prefixes(listing: str | None = None) -> list[str]:
+    """First three numbers of every private network this computer is on, like '192.168.1'. Sends nothing.
+
+    Often there are two: the console on a cable and the internet on Wi-Fi.
+    """
+    for command in (["ipconfig"],) if sys.platform == "win32" else (["ifconfig"], ["ip", "-4", "addr"]):
+        if listing is None:
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
+                listing = subprocess.run(command, check=False, capture_output=True, text=True,
+                                         errors="replace", timeout=5).stdout
+    private = r"\b(10\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+|192\.168\.\d+)\.\d+\b"
+    return list(dict.fromkeys(re.findall(private, listing or "")))
 
 
 def discover(port: int = PORT, out: Callable[[str], None] = print, msg: dict[str, str] | None = None,
              broadcast: Iterable[str] | None = None, scan: Iterable[str] | None = None) -> list[Console]:
-    """Broadcast first; when nothing answers, ask every address of the local /24 one by one."""
+    """Broadcast first; when nothing answers, ask every address of the local networks one by one."""
     msg = msg or MESSAGES["en"]
-    prefix = local_prefix()
+    prefixes = local_prefixes() if broadcast is None or scan is None else []
     if broadcast is None:
-        broadcast = ["255.255.255.255", *([f"{prefix}.255"] if prefix else [])]
+        broadcast = ["255.255.255.255", *(f"{prefix}.255" for prefix in prefixes)]
     found = ask_xinfo(broadcast, port)
     if not found:
         if scan is None:
-            scan = [f"{prefix}.{i}" for i in range(1, 255)] if prefix else []
+            scan = [f"{prefix}.{i}" for prefix in prefixes for i in range(1, 255)]
         if scan:
-            out(msg["scanning"].format(net=prefix or ""))
+            out(msg["scanning"].format(net=".x, ".join(prefixes)))
             found = ask_xinfo(scan, port, wait=2.0)
     return found
 

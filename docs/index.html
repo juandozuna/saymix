@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X32 MCP: talk to your X32 mixer</title>
+<meta name="description" content="Free, open-source tool that lets AI apps such as Claude, Codex, Cursor and Gemini control a Behringer X32 over your local network. Reorder channels by asking.">
+<meta name="theme-color" content="#0e1233">
+<link rel="canonical" href="https://juandozuna.github.io/x32-mcp/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1233'/%3E%3Crect x='4' y='11' width='24' height='10' rx='2' fill='%23ffd60a' transform='rotate(-8 16 16)'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://juandozuna.github.io/x32-mcp/">
+<meta property="og:title" content="X32 MCP: talk to your X32 mixer">
+<meta property="og:description" content="Free, open-source tool that lets AI apps such as Claude, Codex, Cursor and Gemini control a Behringer X32 over your local network. Reorder channels by asking.">
+<meta property="og:image" content="https://juandozuna.github.io/x32-mcp/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#ffd60a; --ink:#0e1233; --blue:#2037e8; --blue-d:#1727b8; --white:#ffffff; --off:#fff8d6; --mut:#3b4070; --lime:#7dffb0;
+  --fd:'Big Shoulders Display','Arial Narrow','Impact',sans-serif;
+  --fb:'Instrument Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--y);color:var(--ink);font:400 18px/1.6 var(--fb);overflow-x:hidden}
+h1,h2,h3,h4,p,ul,ol,dl,dd,dt{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+code,pre{font-family:var(--mono)}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px;border-radius:4px}
+.dark :focus-visible,.blue :focus-visible,header :focus-visible{outline-color:var(--y)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-70px;background:var(--ink);color:var(--y);padding:10px 16px;border-radius:6px;z-index:60;font-weight:700}
+.skip:focus{top:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+@media(min-width:760px){.wrap{padding:0 40px}}
+
+header{background:var(--ink);color:var(--white);position:sticky;top:0;z-index:30}
+header .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.logo{font:900 30px/1 var(--fd);letter-spacing:.01em;text-decoration:none;color:var(--y);display:flex;align-items:center;gap:10px}
+.logo i{display:block;width:30px;height:14px;background:var(--y);transform:rotate(-8deg);border-radius:2px}
+header nav{display:none;margin-left:auto;gap:22px;font-weight:600;font-size:15.5px}
+header nav a{text-decoration:none;padding:6px 2px;color:#d8dcff}
+header nav a:hover{color:var(--y)}
+header .lang{margin-left:auto}
+@media(min-width:980px){header nav{display:flex}header .lang{margin-left:0}}
+.lang{display:flex;border:2px solid var(--y);border-radius:8px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:6px 12px;font:700 14px var(--fb);color:var(--y);min-width:44px;text-align:center;box-sizing:border-box}
+.lang button[aria-pressed=true]{background:var(--y);color:var(--ink)}
+.lang button:focus-visible{outline:3px solid var(--white);outline-offset:-3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 26px;border-radius:6px;font:700 18px/1.15 var(--fb);text-decoration:none;border:3px solid var(--ink);cursor:pointer;text-align:center}
+.btn.main{background:var(--ink);color:var(--y)}
+.btn.main:hover{background:var(--blue);color:var(--white)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--y)}
+header .btn{padding:8px 16px;font-size:15px;background:var(--y);color:var(--ink);border-color:var(--y);display:none}
+@media(min-width:640px){header .btn{display:inline-flex}}
+
+/* hero */
+.hero{padding:24px 0 48px}
+h1{font:900 clamp(54px,9.2vw,118px)/.92 var(--fd);letter-spacing:-.005em;max-width:14em;text-wrap:balance}
+.hrow{display:grid;gap:18px;margin-top:20px}
+@media(min-width:1000px){.hrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:34px}}
+.hrow p.sub{font-size:20px;line-height:1.45;max-width:34em;font-weight:500}
+.hcta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fine{grid-column:1/-1;font-size:15.5px;max-width:52em;color:var(--ink)}
+.fine b{font-weight:700;background:var(--ink);color:var(--y);padding:2px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.stage{margin-top:22px}
+.hint{font-size:15.5px;font-weight:600;margin-bottom:10px}
+.track{position:relative;height:calc(8*58px + 8*6px);user-select:none}
+@media(min-width:720px){.track{height:150px}}
+.blk{all:unset;box-sizing:border-box;position:absolute;display:flex;align-items:center;gap:8px;cursor:grab;touch-action:pan-y;
+  background:var(--c);border:3px solid var(--ink);border-radius:6px;color:var(--ink);
+  left:44px;right:0;top:calc(var(--s)*64px);height:58px;padding:0 12px;
+  transition:top .5s cubic-bezier(.6,0,.2,1),left .5s cubic-bezier(.6,0,.2,1),transform .2s,box-shadow .2s}
+.blk .nm{font:800 30px/1.2 var(--fd);letter-spacing:.005em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .in{font:700 13.5px var(--fb);flex:none;background:var(--ink);color:#fff;padding:2px 8px;border-radius:4px}
+.blk .grip{flex:none;width:30px;height:40px;background:radial-gradient(circle,var(--ink) 2px,transparent 2.5px) 0 0/10px 10px;touch-action:none;cursor:grab}
+.blk:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.blk.drag{cursor:grabbing;transition:transform .2s,box-shadow .2s;z-index:5;transform:scale(1.04) rotate(-1.2deg);box-shadow:8px 10px 0 var(--ink)}
+.blk.hot{box-shadow:5px 5px 0 var(--ink)}
+.c-rd{--c:#ff5266}.c-bl{--c:#6f93ff}.c-gn{--c:#47e592}.c-wh{--c:#ffffff}.c-cy{--c:#4fdcee}.c-mg{--c:#ff7de6}
+.snum{position:absolute;left:0;top:calc(var(--s)*64px);height:58px;width:34px;display:grid;place-items:center;font:900 28px/1 var(--fd);background:var(--ink);color:var(--y);border-radius:6px}
+@media(min-width:720px){
+ .blk{left:calc(var(--s)*12.5%);right:auto;width:calc(12.5% - 8px);top:0;height:112px;flex-direction:column;align-items:stretch;justify-content:space-between;padding:10px 10px 8px;gap:4px;touch-action:none}
+ .blk .nm{flex:none;font-size:clamp(24px,2.8vw,40px);}
+ .blk .grip{width:100%;height:10px;background:radial-gradient(circle,var(--ink) 2px,transparent 2.5px) 0 0/10px 10px}
+ .blk .in{align-self:flex-start}
+ .snum{left:calc(var(--s)*12.5%);top:118px;width:calc(12.5% - 8px);height:30px;font-size:22px}
+}
+.say{margin-top:14px;background:var(--ink);color:var(--white);border-radius:8px;padding:16px 20px;display:grid;gap:4px;min-height:128px}
+.say .lbl{font-size:14.5px;color:#c9cdf5}
+.say .sentence{font:700 clamp(26px,3.6vw,40px)/1.1 var(--fd);color:var(--y);min-height:1.1em;letter-spacing:.01em}
+.say .log{font-size:15.5px;color:var(--lime);display:flex;gap:8px;align-items:flex-start;min-height:1.5em}
+.say .log::before{content:"";flex:none;width:11px;height:6px;border-left:3px solid var(--lime);border-bottom:3px solid var(--lime);transform:rotate(-45deg);margin-top:6px}
+.say .log:empty::before,.say .log.idle::before{display:none}
+.say .log.idle{color:#c9cdf5}
+.srow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tbtn{font:700 15.5px var(--fb);background:transparent;border:3px solid var(--ink);color:var(--ink);padding:9px 16px;border-radius:6px;cursor:pointer;min-height:44px}
+.tbtn:hover:not(:disabled){background:var(--ink);color:var(--y)}
+.tbtn:disabled{opacity:.45;cursor:default}
+.illus{margin-left:auto;font-size:14.5px;font-weight:600}
+@media(max-width:719px){.illus{margin-left:0;width:100%}}
+
+/* bands */
+.band{padding:72px 0}
+.band.white{background:var(--white)}
+.band.blue{background:var(--blue);color:var(--white)}
+.band.dark{background:var(--ink);color:var(--white)}
+.band.off{background:var(--off)}
+.hazard{height:22px;background:repeating-linear-gradient(-45deg,var(--ink) 0 18px,var(--y) 18px 36px)}
+h2{font:900 clamp(42px,6.4vw,84px)/.92 var(--fd);letter-spacing:0;max-width:14em;text-wrap:balance;margin-bottom:26px}
+h3{font:800 28px/1 var(--fd);letter-spacing:.01em}
+.lead{font-size:20px;max-width:36em;line-height:1.5}
+.blue .lead,.dark .lead{color:#e4e6ff}
+.how{display:grid;gap:0;margin-top:40px;border-top:3px solid var(--y)}
+@media(min-width:860px){.how{grid-template-columns:repeat(3,1fr);gap:40px;border-top:0}}
+.how li{padding:20px 0;border-bottom:3px solid var(--y)}
+@media(min-width:860px){.how li{border-top:6px solid var(--y);border-bottom:0;padding:18px 0 0}}
+.how h3{font-size:38px;margin-bottom:8px}
+.how p{color:#e4e6ff;max-width:22em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.chips li{border:3px solid var(--y);color:var(--y);padding:6px 16px;border-radius:999px;font-weight:700;font-size:16px}
+
+.rgrid{display:grid;gap:40px}
+@media(min-width:980px){.rgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px}}
+.tape{display:grid;gap:10px;align-content:start}
+.tape li{padding:14px 18px;font:800 clamp(24px,2.6vw,32px)/1.05 var(--fd);border:3px solid var(--ink);border-radius:6px;background:var(--c);width:var(--w);transform:rotate(var(--r))}
+.tape li:nth-child(1){--c:#ff5266;--w:92%;--r:-1deg}.tape li:nth-child(2){--c:#ffd60a;--w:100%;--r:.7deg}.tape li:nth-child(3){--c:#6f93ff;--w:84%;--r:-.5deg}
+.tape li:nth-child(4){--c:#ff7de6;--w:96%;--r:.9deg}.tape li:nth-child(5){--c:#47e592;--w:78%;--r:-.8deg}.tape li:nth-child(6){--c:#4fdcee;--w:100%;--r:.4deg}
+.tape-h{font:700 16px var(--fb);margin-bottom:12px;color:var(--mut)}
+.proof{font:800 clamp(30px,4vw,52px)/1 var(--fd);margin:30px 0 8px;max-width:16em}
+.proof-n{font-size:16px;color:var(--mut);font-weight:600}
+.notes{margin-top:26px;display:grid;gap:12px;max-width:36em}
+.notes p{border-left:6px solid var(--y);padding-left:16px}
+
+.safe{display:grid;gap:0;margin-top:20px}
+.safe li{display:grid;gap:6px 40px;padding:24px 0;border-top:2px solid rgba(255,255,255,.28)}
+@media(min-width:860px){.safe li{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:baseline}}
+.safe h3{font-size:clamp(30px,3.4vw,44px);color:var(--y);line-height:1}
+.safe p{color:#e4e6ff;font-size:18.5px}
+.safe-foot{margin-top:22px;color:#c9cdf5}
+
+.limits ul{display:grid;gap:0 40px;margin-top:6px}
+@media(min-width:860px){.limits ul{grid-template-columns:1fr 1fr}}
+.limits li{padding:14px 0 14px 30px;border-top:3px solid var(--ink);position:relative;font-weight:500;font-size:18.5px}
+.limits li::before{content:"";position:absolute;left:3px;top:21px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+.limits li:first-child{grid-column:1/-1;font:800 clamp(28px,3.6vw,46px)/1.05 var(--fd);padding-left:36px;border-top:0}
+.limits li:first-child::before{top:14px;width:18px;height:18px}
+@media(min-width:860px){.limits li:nth-child(2){border-top:3px solid var(--ink)}}
+
+.steps{display:grid;gap:18px;margin-top:34px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.steps li.wide{grid-column:1/-1}}
+.steps li{border:3px solid var(--ink);border-radius:10px;padding:22px 22px 24px;background:var(--off);min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-content:start}
+.steps .n{font:900 76px/.8 var(--fd);color:var(--blue);grid-row:1/3}
+.steps li{grid-template-rows:auto 1fr}
+.steps h3{font-size:32px;margin-bottom:6px}
+.steps p{max-width:38em}
+.steps .x{grid-column:2;min-width:0}
+.dlbox{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:14px}
+.os{display:grid;gap:12px;margin-top:6px}
+@media(min-width:620px){.os{grid-template-columns:1fr 1fr}}
+.os>div{background:var(--white);border:3px solid var(--ink);border-radius:8px;padding:12px 14px;min-width:0;font-size:17px}
+.os h4{margin:0 0 4px;font:800 26px/1 var(--fd);color:var(--blue)}
+.code{position:relative;margin-top:12px;max-width:640px}
+.code pre{margin:0;background:var(--ink);color:#eef0ff;border-radius:8px;padding:14px 90px 14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.55}
+.copy{position:absolute;right:8px;top:8px;font:700 13.5px var(--fb);background:var(--y);color:var(--ink);border:2px solid var(--y);border-radius:6px;padding:5px 11px;cursor:pointer;min-height:32px}
+.copy:hover{background:#fff;border-color:#fff}
+.copy.done{background:var(--lime);border-color:var(--lime)}
+.copy:focus-visible{outline-color:#fff}
+.dev{display:grid;gap:40px;margin-top:48px}
+@media(min-width:980px){.dev{grid-template-columns:1fr 1fr;gap:64px}}
+.dev>div{min-width:0}
+.dev h3{font-size:34px;margin-bottom:8px}
+.dev p{max-width:38em}
+.env{margin-top:14px;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:16px}
+.env dt code{font-size:14px;font-weight:700;color:var(--blue)}
+@media(max-width:620px){.env{grid-template-columns:1fr}.env dd{margin-bottom:8px}}
+
+.prompts{display:grid;gap:14px;margin-top:30px}
+@media(min-width:900px){.prompts{grid-template-columns:1fr 1fr;gap:16px 28px}}
+.prompt{background:var(--white);color:var(--ink);border-radius:22px 22px 22px 4px;padding:16px 16px 16px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.prompt:nth-child(even){border-radius:22px 22px 4px 22px}
+.prompt .ptext{font-size:18px;font-weight:500;line-height:1.35}
+.prompt .copy{position:static;flex:none;background:var(--ink);color:var(--y);border-color:var(--ink)}
+.prompt .copy:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.two{display:grid;gap:56px}
+@media(min-width:980px){.two{grid-template-columns:1fr 1fr;gap:80px}}
+.qa{border-top:3px solid var(--ink)}
+.qa:last-child{border-bottom:3px solid var(--ink)}
+.qa summary{cursor:pointer;list-style:none;padding:16px 44px 16px 0;font:700 19px/1.3 var(--fb);position:relative}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;right:4px;top:8px;font:800 36px/1 var(--fd);color:var(--blue)}
+.qa[open] summary::after{content:"\2212"}
+.qa .ans{padding:0 0 20px;max-width:38em;color:var(--mut)}
+.two h2{font-size:clamp(40px,4.6vw,60px)}
+
+.rmh{margin:16px 0 0;font:800 24px/1 var(--fd);color:var(--blue)}
+.end p{margin-bottom:26px}
+footer{background:var(--ink);color:#c9cdf5;padding:48px 0 56px;font-size:15.5px}
+footer .wrap{display:grid;gap:14px}
+footer p{max-width:46em}
+footer a{color:var(--y);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i="ui.skip">Skip to content</a>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="X32 MCP"><i aria-hidden="true"></i>X32 MCP</a>
+    <nav data-i-aria="ui.nav" aria-label="Main sections">
+      <a href="#how" data-i="nav.how">How it works</a>
+      <a href="#reorder" data-i="nav.reorder">Reordering</a>
+      <a href="#safe" data-i="nav.safe">Safety</a>
+      <a href="#limits" data-i="nav.limits">Limits</a>
+      <a href="#install" data-i="nav.install">Install</a>
+      <a href="#prompts" data-i="nav.prompts">Things to say</a>
+      <a href="#faq" data-i="nav.faq">Questions</a>
+    </nav>
+    <div class="lang" role="group" data-i-aria="ui.lang" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true" data-i-aria="ui.lang_en" data-i-title="ui.lang_en" aria-label="Switch to English" title="Switch to English">EN</button><button type="button" data-lang="es" lang="es" aria-pressed="false" data-i-aria="ui.lang_es" data-i-title="ui.lang_es" aria-label="Cambiar a español" title="Cambiar a español">ES</button></div>
+    <a class="btn" href="https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip" data-i="ui.download_short">Download</a>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero" id="top"><div class="wrap">
+  <h1 data-i="hero.c_h1">Drag a channel. Nothing gets re-plugged.</h1>
+  <div class="hrow">
+    <p class="sub" data-i="hero.sub">Here you drag. On your console you just ask: X32 MCP lets AI apps such as Claude, Codex, Cursor and Gemini run your Behringer X32 in plain words. Free and open source.</p>
+    <div class="hcta">
+      <a class="btn main" href="https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip" data-i="ui.download">Download for Mac and Windows</a>
+      <a class="btn ghost" href="https://github.com/juandozuna/x32-mcp" data-i="ui.github">See the code on GitHub</a>
+    </div>
+    <p class="fine"><span data-i="ui.free_dl_note">Free. Needs internet the first time.</span> <b data-i="ui.win_warn">The Windows installer has not been tested on a real Windows PC yet.</b></p>
+  </div>
+
+  <div class="stage">
+    <p class="hint" id="hint" data-i="demo.c_hint">Drag a strip to a new place (use the dotted handle on a phone). Or tab to one and press the arrow keys.</p>
+    <div class="track" id="track" role="group" data-i-aria="demo.console" aria-label="Channels 1 to 8 of an example desk"></div>
+    <div class="say">
+      <p class="lbl" data-i="demo.c_said">What you would say to your AI app:</p>
+      <p class="sentence" id="sentence" aria-hidden="true"></p>
+      <p class="log idle" id="log" aria-hidden="true"></p>
+      <p class="sr" id="srsay" aria-live="polite"></p>
+    </div>
+    <div class="srow">
+      <button type="button" class="tbtn" id="auto" data-i="demo.c_auto">Show me</button>
+      <button type="button" class="tbtn" id="reset" data-i="ui.reset">Reset</button>
+      <span class="illus" data-i="demo.label">Illustration, not a recording of a real console.</span>
+    </div>
+  </div>
+</div></div>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<div class="band blue" id="how"><div class="wrap">
+  <h2 data-i="how.h">How it works</h2>
+  <p class="lead" data-i="hero.what">X32 MCP is a small program that runs on your computer. It lets an AI app talk to your X32 over the network, so you can ask for things in plain language instead of digging through menus.</p>
+  <ol class="how">
+    <li><h3 data-i="how.s1t">You say it</h3><p data-i="how.s1d">In your AI app, type what you want in plain words.</p></li>
+    <li><h3 data-i="how.s2t">The app asks X32 MCP</h3><p data-i="how.s2d">X32 MCP runs on your computer and turns the request into console commands.</p></li>
+    <li><h3 data-i="how.s3t">The desk changes, and it is checked</h3><p data-i="how.s3d">Commands go to the console over your network. The result is read back and written to a log.</p></li>
+  </ol>
+  <ul class="chips"><li data-i="trust.free">Free</li><li data-i="trust.mit">MIT license, open source</li><li data-i="trust.local">Runs on your computer, no cloud service of its own</li><li data-i="trust.tools">54 tools for mixing, routing, processing, scenes and recorder</li></ul>
+</div></div>
+
+<div class="band white" id="reorder"><div class="wrap rgrid">
+  <div>
+    <h2 data-i="reorder.h">Reorder channels without re-plugging a thing</h2>
+    <p class="lead" data-i="reorder.p">The X32 has no “move channel” command. X32 MCP moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is.</p>
+    <p class="proof" data-i="reorder.proof">A real 32-channel move kept all 32 sources and all 512 bus sends identical.</p>
+    <p class="proof-n" data-i="reorder.proof_note">Tried on one X32 with firmware 4.06.</p>
+    <div class="notes"><p data-i="reorder.how">The strips being moved are muted while they are rewritten. The result is read back from the console, and rolled back if it does not match.</p><p data-i="reorder.dry">Ask for a dry run first to see the new layout without touching anything.</p><p data-i="reorder.cav">FX returns can't be moved. Other saved scenes keep the old order until you save them again.</p></div>
+  </div>
+  <div style="padding-top:12px">
+    <p class="tape-h" data-i="reorder.travels">What travels with a strip</p>
+    <ul class="tape"><li><span data-i="reorder.t0">Name and colour</span></li>
+<li><span data-i="reorder.t1">EQ, gate and compressor</span></li>
+<li><span data-i="reorder.t2">Sends to buses and matrices</span></li>
+<li><span data-i="reorder.t3">DCA and mute groups</span></li>
+<li><span data-i="reorder.t4">Input source</span></li>
+<li><span data-i="reorder.t5">Stereo links, direct outs and key sources</span></li></ul>
+  </div>
+</div></div>
+
+<div class="band dark" id="safe"><div class="wrap">
+  <h2 data-i="safe.h">A safety net for a live desk</h2>
+  <ul class="safe">
+    <li><h3 data-i="safe.i1t">Every change is read back</h3><p data-i="safe.i1d">After each change the console is asked what it now holds, and anything it ignored is reported.</p></li>
+    <li><h3 data-i="safe.i2t">Changes are logged and can be undone</h3><p data-i="safe.i2d">Ask for the history, or just say “undo that”. The few exceptions are listed under the limits.</p></li>
+    <li><h3 data-i="safe.i3t">Snapshots of the whole desk</h3><p data-i="safe.i3d">Full copies are stored on your computer. Restore one whenever you want.</p></li>
+    <li><h3 data-i="safe.i4t">Dangerous actions are locked</h3><p data-i="safe.i4d">Factory reset, SD card format, deleting recordings and markers, and changing the console's IP address are blocked unless the owner switches them on.</p></li>
+  </ul>
+  <p class="safe-foot" data-i="safe.foot">Even so, changes reach the PA immediately. See the limits below.</p>
+</div></div>
+
+<div class="hazard" aria-hidden="true"></div>
+<div class="band limits" id="limits"><div class="wrap">
+  <h2 data-i="limits.h">Read this before you try it</h2>
+  <ul><li><span data-i="limits.l0">Changes reach the PA immediately, with no “are you sure?”. Try it when nothing is live.</span></li>
+<li><span data-i="limits.l1">Checked on one X32 with firmware 4.06.</span></li>
+<li><span data-i="limits.l2">Many tools have only been run against a simulator so far.</span></li>
+<li><span data-i="limits.l3">Midas M32: untested.</span></li>
+<li><span data-i="limits.l4">FX returns can't be moved.</span></li>
+<li><span data-i="limits.l5">Other saved scenes keep the old channel order.</span></li>
+<li><span data-i="limits.l6">Overwriting or deleting snippets and library presets can't be undone.</span></li>
+<li><span data-i="limits.l7">The installer needs internet the first time.</span></li>
+<li><span data-i="limits.l8">The Windows installer has not been tested on a real Windows PC.</span></li></ul>
+</div></div>
+<div class="hazard" aria-hidden="true"></div>
+
+<div class="band white" id="install"><div class="wrap">
+  <h2 data-i="install.h">Install in five steps</h2>
+  <p class="lead" data-i="install.intro">No programming needed. You will type one line, once.</p>
+  <ol class="steps">
+    <li><span class="n" aria-hidden="true">1</span><h3 data-i="install.s1t">Put the computer and the console on the same network</h3><div class="x"><p data-i="install.s1d">Plug the console into the same router or switch your computer uses.</p></div></li>
+    <li><span class="n" aria-hidden="true">2</span><h3 data-i="install.s2t">Download and unzip</h3><div class="x"><p data-i="install.s2d">Download x32-mcp.zip, then double-click it to unzip.</p>
+      <div class="dlbox"><a class="btn main" href="https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip" data-i="ui.download">Download for Mac and Windows</a></div>
+      <p style="margin-top:10px;font-size:15.5px" data-i="ui.free_dl_note">Free. Needs internet the first time.</p>
+      <p style="margin-top:6px;font-size:15.5px"><b style="background:var(--ink);color:var(--y);padding:2px 7px;font-weight:700" data-i="ui.win_warn">The Windows installer has not been tested on a real Windows PC yet.</b></p></div></li>
+    <li class="wide"><span class="n" aria-hidden="true">3</span><h3 data-i="install.s3t">Quit your AI apps, then run the installer</h3><div class="x">
+      <div class="os">
+        <div><h4 data-i="ui.mac">Mac</h4><p data-i="install.s3mac">Open Terminal. Type bash and a space. Drag the file install-mac.sh into the Terminal window. Press Enter.</p><div class="code"><pre id="mc" tabindex="0"><code>bash </code></pre><button type="button" class="copy" data-copy="mc" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div></div>
+        <div><h4 data-i="ui.windows">Windows</h4><p data-i="install.s3win">Right-click install-windows.ps1 and choose Run with PowerShell.</p><p style="margin-top:10px" data-i="install.s3win2">If Windows blocks it, open PowerShell in that folder and run:</p><div class="code"><pre id="wc" tabindex="0"><code>powershell -ExecutionPolicy Bypass -File install-windows.ps1</code></pre><button type="button" class="copy" data-copy="wc" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div></div>
+      </div></div></li>
+    <li><span class="n" aria-hidden="true">4</span><h3 data-i="install.s4t">Answer its questions</h3><div class="x"><p data-i="install.s4d">It offers to install uv, a small free tool it needs, if you don't have it. Then it finds your console, asks which AI apps to connect, and backs up each app's settings before it changes them.</p></div></li>
+    <li><span class="n" aria-hidden="true">5</span><h3 data-i="install.s5t">Open your AI app and say hello</h3><div class="x"><p data-i="install.s5d">Open the app again and type:</p><div class="code"><pre id="hi" tabindex="0"><code data-i="install.s5p">Give me an overview of my X32</code></pre><button type="button" class="copy" data-copy="hi" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div></div></li>
+  </ol>
+  <div class="dev">
+    <div><h3 data-i="install.manual_h">Manual setup, for developers</h3><p data-i="install.manual_p">Install the package with uv, then add the block below to your AI app's MCP settings. Replace the address with your console's. If the app can't find x32-mcp, use its full path.</p><div class="code"><pre id="dv" tabindex="0"><code>uv tool install git+https://github.com/juandozuna/x32-mcp</code></pre><button type="button" class="copy" data-copy="dv" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div><div class="code"><pre id="cfg" tabindex="0"><code>{
+  "mcpServers": {
+    "x32": {
+      "command": "x32-mcp",
+      "env": { "X32_HOST": "192.168.1.50" }
+    }
+  }
+}</code></pre><button type="button" class="copy" data-copy="cfg" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div><h3 style="margin-top:28px" data-i="install.env_h">Settings you can change</h3><dl class="env"><dt><code>X32_HOST</code></dt><dd data-i="install.env_host">IP address of the console (required)</dd><dt><code>X32_PORT</code></dt><dd data-i="install.env_port">UDP port, default 10023</dd><dt><code>X32_DATA_DIR</code></dt><dd data-i="install.env_dir">Where the change log and snapshots are kept, default ~/.x32_mcp</dd><dt><code>X32_ALLOW_DESTRUCTIVE</code></dt><dd data-i="install.env_destr">Set to 1 to allow factory reset, SD card format, deleting recordings and markers, and IP changes</dd></dl></div>
+    <div><h3 data-i="install.remove_h">Uninstall</h3><p data-i="install.remove_p">This takes X32 MCP out of your AI apps, then removes the program.</p><h4 class="rmh" data-i="ui.mac">Mac</h4><div class="code"><pre id="rm" tabindex="0"><code>~/.local/bin/x32-mcp setup --remove
+uv tool uninstall x32-mcp</code></pre><button type="button" class="copy" data-copy="rm" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div><h4 class="rmh" data-i="ui.windows">Windows</h4><div class="code"><pre id="rw" tabindex="0"><code>&amp; "$env:USERPROFILE\.local\bin\x32-mcp.exe" setup --remove
+uv tool uninstall x32-mcp</code></pre><button type="button" class="copy" data-copy="rw" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></div><p style="margin-top:12px;font-size:16px" data-i="install.remove_note">If uv isn't found, use its full path. Your change log and snapshots stay in the .x32_mcp folder until you delete it.</p></div>
+  </div>
+</div></div>
+
+<div class="band blue" id="prompts"><div class="wrap">
+  <h2 data-i="prompts.h">Things you can say</h2>
+  <p class="lead" data-i="prompts.intro">Copy one and paste it into your AI app. Names like “Kick” or “Vox 1” are only examples. Use your own channel names.</p>
+  <ul class="prompts"><li class="prompt"><span class="ptext" id="pr0" data-i="prompts.p0">Give me an overview of my X32.</span><button type="button" class="copy" data-copy="pr0" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr1" data-i="prompts.p1">Put Vox 1 and Vox 2 on channels 1 and 2. Show me a dry run first.</span><button type="button" class="copy" data-copy="pr1" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr2" data-i="prompts.p2">Swap the Keys and the Bass channels.</span><button type="button" class="copy" data-copy="pr2" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr3" data-i="prompts.p3">Rename channel 5 to Keys and make it blue.</span><button type="button" class="copy" data-copy="pr3" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr4" data-i="prompts.p4">Which channels are sending to bus 3, and how loud?</span><button type="button" class="copy" data-copy="pr4" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr5" data-i="prompts.p5">Take a snapshot of the desk called before soundcheck.</span><button type="button" class="copy" data-copy="pr5" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr6" data-i="prompts.p6">Fade the Choir to -10 dB over 5 seconds.</span><button type="button" class="copy" data-copy="pr6" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr7" data-i="prompts.p7">Mute the Choir.</span><button type="button" class="copy" data-copy="pr7" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr8" data-i="prompts.p8">Save the current mix as a new scene called Sunday AM.</span><button type="button" class="copy" data-copy="pr8" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li>
+<li class="prompt"><span class="ptext" id="pr9" data-i="prompts.p9">Show me what you changed, then undo the last change.</span><button type="button" class="copy" data-copy="pr9" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria" aria-label="Copy to clipboard" title="Copy to clipboard"><span data-i="ui.copy">Copy</span></button></li></ul>
+</div></div>
+
+<div class="band off" id="faq"><div class="wrap two">
+  <div id="help"><h2 data-i="help.h">If something goes wrong</h2><details class="qa"><summary><span data-i="help.q0">The installer can't find my console</span></summary><div class="ans" data-i="help.a0">Check that the console is on and its network cable goes to the same router or switch as your computer. If your computer asks whether to allow the program on the network, say yes: the console talks on UDP port 10023. You can also set the address by hand with X32_HOST, see Manual setup.</div></details>
+<details class="qa"><summary><span data-i="help.q1">Where is my console's IP address?</span></summary><div class="ans" data-i="help.a1">On the console, press Setup and open the Network tab (Setup > Network). The IP address is shown there.</div></details>
+<details class="qa"><summary><span data-i="help.q2">My AI app doesn't show the X32 tool</span></summary><div class="ans" data-i="help.a2">Quit the app completely, not just the window, and open it again. If it still isn't there, run the installer again and make sure you chose that app. Your old settings were backed up before any change.</div></details>
+<details class="qa"><summary><span data-i="help.q3">The AI says an action is blocked</span></summary><div class="ans" data-i="help.a3">That protection is on by default: factory reset, SD card format, deleting recordings and markers, and IP changes are off unless the owner sets X32_ALLOW_DESTRUCTIVE=1. Leave it off unless you really need it.</div></details></div>
+  <div><h2 data-i="faq.h">Questions</h2><details class="qa"><summary><span data-i="faq.q0">Does it cost anything?</span></summary><div class="ans" data-i="faq.a0">X32 MCP is free and MIT licensed. The AI app you connect it to has its own pricing and may need its own account or subscription.</div></details>
+<details class="qa"><summary><span data-i="faq.q1">Does it send my mix to the cloud?</span></summary><div class="ans" data-i="faq.a1">X32 MCP has no cloud service of its own. It runs on your computer and talks to the console on your local network. What you type goes through the AI app you chose, under that app's own terms.</div></details>
+<details class="qa"><summary><span data-i="faq.q2">Which AI apps work?</span></summary><div class="ans" data-i="faq.a2">Claude, Codex, Cursor and Gemini. The installer asks which ones to connect.</div></details>
+<details class="qa"><summary><span data-i="faq.q3">Is it safe to use during a service or a show?</span></summary><div class="ans" data-i="faq.a3">Not yet. Changes reach the PA immediately and there is no confirmation. Try it in rehearsal or when nothing is live. Nearly every change can be undone, but a fader that moved is already heard.</div></details>
+<details class="qa"><summary><span data-i="faq.q4">Will it work with my Midas M32?</span></summary><div class="ans" data-i="faq.a4">It has not been tested on one. It has been checked on one Behringer X32 with firmware 4.06.</div></details>
+<details class="qa"><summary><span data-i="faq.q5">What happens to my saved scenes after a reorder?</span></summary><div class="ans" data-i="faq.a5">Other saved scenes keep the old channel order, so loading one brings the old order back. You can have X32 MCP save the new order into the current scene (the old version is copied to a free slot first) or into a new scene.</div></details>
+<details class="qa"><summary><span data-i="faq.q6">Can it move FX returns?</span></summary><div class="ans" data-i="faq.a6">No. Each FX return belongs to its effect slot. Channels, aux inputs, buses, matrices and DCAs can move, one kind at a time.</div></details>
+<details class="qa"><summary><span data-i="faq.q7">Could it factory-reset my console by mistake?</span></summary><div class="ans" data-i="faq.a7">No. Factory reset, SD card format, deleting recordings and markers, and IP changes are blocked unless the owner enables them.</div></details>
+<details class="qa"><summary><span data-i="faq.q8">Where are the snapshots and the log kept?</span></summary><div class="ans" data-i="faq.a8">On your computer, in a folder called .x32_mcp in your home folder, unless you choose another place.</div></details>
+<details class="qa"><summary><span data-i="faq.q9">Can it update my console's firmware?</span></summary><div class="ans" data-i="faq.a9">No. Firmware updates can't be done over the network.</div></details>
+<details class="qa"><summary><span data-i="faq.q10">Do I need to know how to code?</span></summary><div class="ans" data-i="faq.a10">No. The installer does the setup. The only thing you type is one line in Terminal on a Mac.</div></details>
+<details class="qa"><summary><span data-i="faq.q11">Is this made by Behringer?</span></summary><div class="ans" data-i="faq.a11">No. It is an independent open-source project.</div></details></div>
+</div></div>
+<div class="hazard" aria-hidden="true"></div>
+<div class="band end"><div class="wrap">
+  <h2 data-i="end.h">Next rehearsal, just ask.</h2>
+  <p class="lead" data-i="end.p">Download it, try it with the PA off, and see your input list fall into place.</p>
+  <div class="hcta"><a class="btn main" href="https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip" data-i="ui.download">Download for Mac and Windows</a><a class="btn ghost" href="https://github.com/juandozuna/x32-mcp" data-i="ui.github">See the code on GitHub</a></div>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+  <p data-i="foot.mit">X32 MCP is free software under the MIT license.</p>
+  <p data-i="foot.legal">Not affiliated with, endorsed by or sponsored by Behringer, Midas or Music Tribe. Behringer, X32, Midas and M32 belong to their owners and are named here only to say what the software works with.</p>
+  <p data-i="foot.illus">The animated demos on this page are illustrations, not recordings of a real console.</p>
+  <p><a href="https://github.com/juandozuna/x32-mcp" data-i="ui.github">See the code on GitHub</a> &nbsp;&nbsp; <a href="#top" data-i="ui.top">Back to top</a></p>
+</div></footer>
+
+<script>
+
+const D={"en": {"meta.title": "X32 MCP: talk to your X32 mixer", "meta.desc": "Free, open-source tool that lets AI apps such as Claude, Codex, Cursor and Gemini control a Behringer X32 over your local network. Reorder channels by asking.", "ui.skip": "Skip to content", "ui.lang": "Language", "ui.lang_en": "Switch to English", "ui.lang_es": "Cambiar a español", "ui.copy": "Copy", "ui.copied": "Copied", "ui.copy_aria": "Copy to clipboard", "ui.download": "Download for Mac and Windows", "ui.download_short": "Download", "ui.github": "See the code on GitHub", "ui.nav": "Main sections", "ui.free_dl_note": "Free. Needs internet the first time.", "ui.win_warn": "The Windows installer has not been tested on a real Windows PC yet.", "ui.mac": "Mac", "ui.windows": "Windows", "ui.reset": "Reset", "ui.top": "Back to top", "nav.reorder": "Reordering", "nav.how": "How it works", "nav.safe": "Safety", "nav.limits": "Limits", "nav.install": "Install", "nav.prompts": "Things to say", "nav.faq": "Questions", "nav.help": "Troubleshooting", "hero.c_h1": "Drag a channel. Nothing gets re-plugged.", "hero.sub": "Here you drag. On your console you just ask: X32 MCP lets AI apps such as Claude, Codex, Cursor and Gemini run your Behringer X32 in plain words. Free and open source.", "hero.what": "X32 MCP is a small program that runs on your computer. It lets an AI app talk to your X32 over the network, so you can ask for things in plain language instead of digging through menus.", "trust.free": "Free", "trust.mit": "MIT license, open source", "trust.local": "Runs on your computer, no cloud service of its own", "trust.tools": "54 tools for mixing, routing, processing, scenes and recorder", "demo.label": "Illustration, not a recording of a real console.", "demo.console": "Channels 1 to 8 of an example desk", "demo.n0": "Kick", "demo.n1": "Snare", "demo.n2": "Bass", "demo.n3": "Keys", "demo.n4": "Gtr", "demo.n5": "Vox 1", "demo.n6": "Vox 2", "demo.n7": "Choir", "demo.c_hint": "Drag a strip to a new place (use the dotted handle on a phone). Or tab to one and press the arrow keys.", "demo.c_move": "Move {name} to channel {n}.", "demo.c_said": "What you would say to your AI app:", "demo.c_log": "Read back from the console: 8 of 8 sources match. Nothing re-plugged.", "demo.c_idle": "Nothing moved yet.", "demo.c_auto": "Show me", "demo.c_pos": "{name}, channel {n} of 8", "demo.c_moved": "{name} moved to channel {n}", "reorder.h": "Reorder channels without re-plugging a thing", "reorder.p": "The X32 has no “move channel” command. X32 MCP moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is.", "reorder.travels": "What travels with a strip", "reorder.t0": "Name and colour", "reorder.t1": "EQ, gate and compressor", "reorder.t2": "Sends to buses and matrices", "reorder.t3": "DCA and mute groups", "reorder.t4": "Input source", "reorder.t5": "Stereo links, direct outs and key sources", "reorder.proof": "A real 32-channel move kept all 32 sources and all 512 bus sends identical.", "reorder.proof_note": "Tried on one X32 with firmware 4.06.", "reorder.how": "The strips being moved are muted while they are rewritten. The result is read back from the console, and rolled back if it does not match.", "reorder.dry": "Ask for a dry run first to see the new layout without touching anything.", "reorder.cav": "FX returns can't be moved. Other saved scenes keep the old order until you save them again.", "how.h": "How it works", "how.s1t": "You say it", "how.s1d": "In your AI app, type what you want in plain words.", "how.s2t": "The app asks X32 MCP", "how.s2d": "X32 MCP runs on your computer and turns the request into console commands.", "how.s3t": "The desk changes, and it is checked", "how.s3d": "Commands go to the console over your network. The result is read back and written to a log.", "safe.h": "A safety net for a live desk", "safe.i1t": "Every change is read back", "safe.i1d": "After each change the console is asked what it now holds, and anything it ignored is reported.", "safe.i2t": "Changes are logged and can be undone", "safe.i2d": "Ask for the history, or just say “undo that”. The few exceptions are listed under the limits.", "safe.i3t": "Snapshots of the whole desk", "safe.i3d": "Full copies are stored on your computer. Restore one whenever you want.", "safe.i4t": "Dangerous actions are locked", "safe.i4d": "Factory reset, SD card format, deleting recordings and markers, and changing the console's IP address are blocked unless the owner switches them on.", "safe.foot": "Even so, changes reach the PA immediately. See the limits below.", "limits.h": "Read this before you try it", "limits.l0": "Changes reach the PA immediately, with no “are you sure?”. Try it when nothing is live.", "limits.l1": "Checked on one X32 with firmware 4.06.", "limits.l2": "Many tools have only been run against a simulator so far.", "limits.l3": "Midas M32: untested.", "limits.l4": "FX returns can't be moved.", "limits.l5": "Other saved scenes keep the old channel order.", "limits.l6": "Overwriting or deleting snippets and library presets can't be undone.", "limits.l7": "The installer needs internet the first time.", "limits.l8": "The Windows installer has not been tested on a real Windows PC.", "install.h": "Install in five steps", "install.intro": "No programming needed. You will type one line, once.", "install.s1t": "Put the computer and the console on the same network", "install.s1d": "Plug the console into the same router or switch your computer uses.", "install.s2t": "Download and unzip", "install.s2d": "Download x32-mcp.zip, then double-click it to unzip.", "install.s3t": "Quit your AI apps, then run the installer", "install.s3mac": "Open Terminal. Type bash and a space. Drag the file install-mac.sh into the Terminal window. Press Enter.", "install.s3win": "Right-click install-windows.ps1 and choose Run with PowerShell.", "install.s4t": "Answer its questions", "install.s4d": "It offers to install uv, a small free tool it needs, if you don't have it. Then it finds your console, asks which AI apps to connect, and backs up each app's settings before it changes them.", "install.s5t": "Open your AI app and say hello", "install.s5d": "Open the app again and type:", "install.s5p": "Give me an overview of my X32", "install.mac_cmd_label": "What you type in Terminal (then drag the file in):", "install.manual_h": "Manual setup, for developers", "install.manual_p": "Install the package with uv, then add the block below to your AI app's MCP settings. Replace the address with your console's. If the app can't find x32-mcp, use its full path.", "install.env_h": "Settings you can change", "install.env_host": "IP address of the console (required)", "install.env_port": "UDP port, default 10023", "install.env_dir": "Where the change log and snapshots are kept, default ~/.x32_mcp", "install.env_destr": "Set to 1 to allow factory reset, SD card format, deleting recordings and markers, and IP changes", "install.remove_h": "Uninstall", "install.remove_p": "This takes X32 MCP out of your AI apps, then removes the program.", "install.s3win2": "If Windows blocks it, open PowerShell in that folder and run:", "install.remove_note": "If uv isn't found, use its full path. Your change log and snapshots stay in the .x32_mcp folder until you delete it.", "help.h": "If something goes wrong", "help.q0": "The installer can't find my console", "help.a0": "Check that the console is on and its network cable goes to the same router or switch as your computer. If your computer asks whether to allow the program on the network, say yes: the console talks on UDP port 10023. You can also set the address by hand with X32_HOST, see Manual setup.", "help.q1": "Where is my console's IP address?", "help.a1": "On the console, press Setup and open the Network tab (Setup > Network). The IP address is shown there.", "help.q2": "My AI app doesn't show the X32 tool", "help.a2": "Quit the app completely, not just the window, and open it again. If it still isn't there, run the installer again and make sure you chose that app. Your old settings were backed up before any change.", "help.q3": "The AI says an action is blocked", "help.a3": "That protection is on by default: factory reset, SD card format, deleting recordings and markers, and IP changes are off unless the owner sets X32_ALLOW_DESTRUCTIVE=1. Leave it off unless you really need it.", "prompts.h": "Things you can say", "prompts.intro": "Copy one and paste it into your AI app. Names like “Kick” or “Vox 1” are only examples. Use your own channel names.", "prompts.p0": "Give me an overview of my X32.", "prompts.p1": "Put Vox 1 and Vox 2 on channels 1 and 2. Show me a dry run first.", "prompts.p2": "Swap the Keys and the Bass channels.", "prompts.p3": "Rename channel 5 to Keys and make it blue.", "prompts.p4": "Which channels are sending to bus 3, and how loud?", "prompts.p5": "Take a snapshot of the desk called before soundcheck.", "prompts.p6": "Fade the Choir to -10 dB over 5 seconds.", "prompts.p7": "Mute the Choir.", "prompts.p8": "Save the current mix as a new scene called Sunday AM.", "prompts.p9": "Show me what you changed, then undo the last change.", "faq.h": "Questions", "faq.q0": "Does it cost anything?", "faq.a0": "X32 MCP is free and MIT licensed. The AI app you connect it to has its own pricing and may need its own account or subscription.", "faq.q1": "Does it send my mix to the cloud?", "faq.a1": "X32 MCP has no cloud service of its own. It runs on your computer and talks to the console on your local network. What you type goes through the AI app you chose, under that app's own terms.", "faq.q2": "Which AI apps work?", "faq.a2": "Claude, Codex, Cursor and Gemini. The installer asks which ones to connect.", "faq.q3": "Is it safe to use during a service or a show?", "faq.a3": "Not yet. Changes reach the PA immediately and there is no confirmation. Try it in rehearsal or when nothing is live. Nearly every change can be undone, but a fader that moved is already heard.", "faq.q4": "Will it work with my Midas M32?", "faq.a4": "It has not been tested on one. It has been checked on one Behringer X32 with firmware 4.06.", "faq.q5": "What happens to my saved scenes after a reorder?", "faq.a5": "Other saved scenes keep the old channel order, so loading one brings the old order back. You can have X32 MCP save the new order into the current scene (the old version is copied to a free slot first) or into a new scene.", "faq.q6": "Can it move FX returns?", "faq.a6": "No. Each FX return belongs to its effect slot. Channels, aux inputs, buses, matrices and DCAs can move, one kind at a time.", "faq.q7": "Could it factory-reset my console by mistake?", "faq.a7": "No. Factory reset, SD card format, deleting recordings and markers, and IP changes are blocked unless the owner enables them.", "faq.q8": "Where are the snapshots and the log kept?", "faq.a8": "On your computer, in a folder called .x32_mcp in your home folder, unless you choose another place.", "faq.q9": "Can it update my console's firmware?", "faq.a9": "No. Firmware updates can't be done over the network.", "faq.q10": "Do I need to know how to code?", "faq.a10": "No. The installer does the setup. The only thing you type is one line in Terminal on a Mac.", "faq.q11": "Is this made by Behringer?", "faq.a11": "No. It is an independent open-source project.", "foot.mit": "X32 MCP is free software under the MIT license.", "foot.legal": "Not affiliated with, endorsed by or sponsored by Behringer, Midas or Music Tribe. Behringer, X32, Midas and M32 belong to their owners and are named here only to say what the software works with.", "foot.illus": "The animated demos on this page are illustrations, not recordings of a real console.", "end.h": "Next rehearsal, just ask.", "end.p": "Download it, try it with the PA off, and see your input list fall into place."}, "es": {"meta.title": "X32 MCP: háblale a tu consola X32", "meta.desc": "Herramienta gratuita y de código abierto que permite a apps de IA como Claude, Codex, Cursor y Gemini controlar una Behringer X32 en tu red local. Reordena canales con solo pedirlo.", "ui.skip": "Saltar al contenido", "ui.lang": "Idioma", "ui.lang_en": "Switch to English", "ui.lang_es": "Cambiar a español", "ui.copy": "Copiar", "ui.copied": "Copiado", "ui.copy_aria": "Copiar al portapapeles", "ui.download": "Descargar para Mac y Windows", "ui.download_short": "Descargar", "ui.github": "Ver el código en GitHub", "ui.nav": "Secciones principales", "ui.free_dl_note": "Gratis. Necesita internet la primera vez.", "ui.win_warn": "El instalador de Windows todavía no se ha probado en una PC con Windows real.", "ui.mac": "Mac", "ui.windows": "Windows", "ui.reset": "Reiniciar", "ui.top": "Volver arriba", "nav.reorder": "Reordenar", "nav.how": "Cómo funciona", "nav.safe": "Seguridad", "nav.limits": "Límites", "nav.install": "Instalar", "nav.prompts": "Qué decirle", "nav.faq": "Preguntas", "nav.help": "Si algo falla", "hero.c_h1": "Arrastra un canal. Nada se vuelve a conectar.", "hero.sub": "Aquí arrastras. En tu consola solo lo pides: X32 MCP permite que apps de IA como Claude, Codex, Cursor y Gemini manejen tu Behringer X32 con palabras normales. Gratis y de código abierto.", "hero.what": "X32 MCP es un programa pequeño que corre en tu computadora. Deja que una app de IA hable con tu X32 por la red, para que pidas las cosas con palabras normales en vez de buscar en los menús.", "trust.free": "Gratis", "trust.mit": "Licencia MIT, código abierto", "trust.local": "Corre en tu computadora, sin servicio en la nube propio", "trust.tools": "54 herramientas de mezcla, ruteo, procesamiento, escenas y grabador", "demo.label": "Ilustración, no es la grabación de una consola real.", "demo.console": "Canales 1 a 8 de una consola de ejemplo", "demo.n0": "Bombo", "demo.n1": "Caja", "demo.n2": "Bajo", "demo.n3": "Teclas", "demo.n4": "Guitarra", "demo.n5": "Voz 1", "demo.n6": "Voz 2", "demo.n7": "Coro", "demo.c_hint": "Arrastra un canal a otro lugar (en el celular, usa el asa de puntos). O ve a uno con Tab y usa las flechas.", "demo.c_move": "Pasa {name} al canal {n}.", "demo.c_said": "Lo que le dirías a tu app de IA:", "demo.c_log": "Leído de vuelta desde la consola: 8 de 8 fuentes coinciden. Nada se volvió a conectar.", "demo.c_idle": "Todavía no se movió nada.", "demo.c_auto": "Muéstrame", "demo.c_pos": "{name}, canal {n} de 8", "demo.c_moved": "{name} pasó al canal {n}", "reorder.h": "Reordena canales sin volver a conectar nada", "reorder.p": "La X32 no tiene un comando para “mover canal”. X32 MCP mueve el canal completo y todo lo que apunta a él, así el sonido queda igual y cada cable sigue donde está.", "reorder.travels": "Lo que viaja con el canal", "reorder.t0": "Nombre y color", "reorder.t1": "EQ, gate y compresor", "reorder.t2": "Envíos a buses y matrices", "reorder.t3": "Grupos DCA y de mute", "reorder.t4": "Fuente de entrada", "reorder.t5": "Enlaces estéreo, salidas directas y fuentes de key", "reorder.proof": "En un movimiento real de 32 canales, las 32 fuentes y los 512 envíos a buses quedaron idénticos.", "reorder.proof_note": "Probado en una X32 con firmware 4.06.", "reorder.how": "Los canales que se mueven quedan en mute mientras se reescriben. Después se lee el resultado desde la consola y, si no coincide, se revierte.", "reorder.dry": "Pide primero una simulación (dry run) para ver cómo quedaría, sin tocar nada.", "reorder.cav": "Los FX returns no se pueden mover. Las otras escenas guardadas conservan el orden anterior hasta que las vuelvas a guardar.", "how.h": "Cómo funciona", "how.s1t": "Tú lo dices", "how.s1d": "En tu app de IA, escribe lo que quieres con tus palabras.", "how.s2t": "La app le pide a X32 MCP", "how.s2d": "X32 MCP corre en tu computadora y convierte el pedido en comandos para la consola.", "how.s3t": "La consola cambia y se comprueba", "how.s3d": "Los comandos viajan a la consola por tu red. El resultado se lee de vuelta y queda en un registro.", "safe.h": "Una red de seguridad para una consola en vivo", "safe.i1t": "Cada cambio se lee de vuelta", "safe.i1d": "Después de cada cambio se le pregunta a la consola qué tiene ahora, y se avisa de todo lo que ignoró.", "safe.i2t": "Los cambios quedan registrados y se pueden deshacer", "safe.i2d": "Pide el historial, o simplemente di “deshaz eso”. Las pocas excepciones están en los límites.", "safe.i3t": "Copias de toda la consola", "safe.i3d": "Las copias completas se guardan en tu computadora. Restaura una cuando quieras.", "safe.i4t": "Las acciones peligrosas están bloqueadas", "safe.i4d": "Restablecer de fábrica, formatear la tarjeta SD, borrar grabaciones y marcadores y cambiar la IP de la consola están bloqueados, salvo que el dueño los active.", "safe.foot": "Aun así, los cambios llegan al PA de inmediato. Mira los límites más abajo.", "limits.h": "Lee esto antes de probarlo", "limits.l0": "Los cambios llegan al PA de inmediato, sin preguntar “¿seguro?”. Pruébalo cuando no haya nada en vivo.", "limits.l1": "Revisado en una sola X32 con firmware 4.06.", "limits.l2": "Muchas herramientas solo se han probado con un simulador por ahora.", "limits.l3": "Midas M32: sin probar.", "limits.l4": "Los FX returns no se pueden mover.", "limits.l5": "Las otras escenas guardadas conservan el orden anterior de los canales.", "limits.l6": "Sobrescribir o borrar snippets y presets de la biblioteca no se puede deshacer.", "limits.l7": "El instalador necesita internet la primera vez.", "limits.l8": "El instalador de Windows no se ha probado en una PC con Windows real.", "install.h": "Instala en cinco pasos", "install.intro": "No hace falta programar. Vas a escribir una sola línea, una sola vez.", "install.s1t": "Conecta la computadora y la consola a la misma red", "install.s1d": "Enchufa la consola al mismo router o switch que usa tu computadora.", "install.s2t": "Descarga y descomprime", "install.s2d": "Descarga x32-mcp.zip y haz doble clic para descomprimirlo.", "install.s3t": "Cierra tus apps de IA y ejecuta el instalador", "install.s3mac": "Abre Terminal. Escribe bash y un espacio. Arrastra el archivo install-mac.sh a la ventana de Terminal. Presiona Enter.", "install.s3win": "Haz clic derecho en install-windows.ps1 y elige Ejecutar con PowerShell.", "install.s4t": "Responde sus preguntas", "install.s4d": "Si no tienes uv, una herramienta pequeña y gratuita que necesita, te ofrece instalarla. Luego encuentra tu consola, te pregunta qué apps de IA conectar y hace una copia de la configuración de cada app antes de cambiarla.", "install.s5t": "Abre tu app de IA y salúdala", "install.s5d": "Abre la app de nuevo y escribe:", "install.s5p": "Dame un resumen de mi X32", "install.mac_cmd_label": "Lo que escribes en Terminal (y luego arrastras el archivo):", "install.manual_h": "Configuración manual, para desarrolladores", "install.manual_p": "Instala el paquete con uv y agrega el bloque de abajo a los ajustes MCP de tu app de IA. Cambia la dirección por la de tu consola. Si la app no encuentra x32-mcp, usa la ruta completa.", "install.env_h": "Ajustes que puedes cambiar", "install.env_host": "Dirección IP de la consola (obligatoria)", "install.env_port": "Puerto UDP, por defecto 10023", "install.env_dir": "Dónde se guardan el registro de cambios y las copias, por defecto ~/.x32_mcp", "install.env_destr": "Ponlo en 1 para permitir restablecer de fábrica, formatear la tarjeta SD, borrar grabaciones y marcadores y cambiar la IP", "install.remove_h": "Desinstalar", "install.remove_p": "Esto quita X32 MCP de tus apps de IA y después borra el programa.", "install.s3win2": "Si Windows lo bloquea, abre PowerShell en esa carpeta y ejecuta:", "install.remove_note": "Si no encuentra uv, usa su ruta completa. El registro y las copias quedan en la carpeta .x32_mcp hasta que la borres.", "help.h": "Si algo falla", "help.q0": "El instalador no encuentra mi consola", "help.a0": "Revisa que la consola esté encendida y que su cable de red vaya al mismo router o switch que tu computadora. Si tu computadora pregunta si permite el programa en la red, di que sí: la consola se comunica por el puerto UDP 10023. También puedes poner la dirección a mano con X32_HOST, mira la configuración manual.", "help.q1": "¿Dónde veo la dirección IP de mi consola?", "help.a1": "En la consola, presiona Setup y abre la pestaña Network (Setup > Network). Ahí aparece la dirección IP.", "help.q2": "Mi app de IA no muestra la herramienta de la X32", "help.a2": "Cierra la app por completo, no solo la ventana, y ábrela otra vez. Si sigue sin aparecer, ejecuta el instalador de nuevo y asegúrate de elegir esa app. Tu configuración anterior se respaldó antes de cualquier cambio.", "help.q3": "La IA dice que una acción está bloqueada", "help.a3": "Esa protección viene activada: restablecer de fábrica, formatear la tarjeta SD, borrar grabaciones y marcadores y cambiar la IP están apagados, salvo que el dueño ponga X32_ALLOW_DESTRUCTIVE=1. Déjalo así a menos que de verdad lo necesites.", "prompts.h": "Cosas que puedes decirle", "prompts.intro": "Copia una y pégala en tu app de IA. Nombres como “Bombo” o “Voz 1” son solo ejemplos. Usa los nombres de tus canales.", "prompts.p0": "Dame un resumen de mi X32.", "prompts.p1": "Pon Voz 1 y Voz 2 en los canales 1 y 2. Primero muéstrame una simulación.", "prompts.p2": "Cambia de lugar los canales Teclas y Bajo.", "prompts.p3": "Renombra el canal 5 como Teclas y ponlo en azul.", "prompts.p4": "¿Qué canales están enviando al bus 3 y a qué nivel?", "prompts.p5": "Guarda una copia de la consola que se llame antes de la prueba de sonido.", "prompts.p6": "Baja el Coro a -10 dB en 5 segundos.", "prompts.p7": "Pon el Coro en mute.", "prompts.p8": "Guarda la mezcla actual como una escena nueva llamada Domingo AM.", "prompts.p9": "Muéstrame qué cambiaste y luego deshaz el último cambio.", "faq.h": "Preguntas", "faq.q0": "¿Cuesta algo?", "faq.a0": "X32 MCP es gratis y con licencia MIT. La app de IA a la que lo conectes tiene su propio precio y puede pedir su propia cuenta o suscripción.", "faq.q1": "¿Manda mi mezcla a la nube?", "faq.a1": "X32 MCP no tiene un servicio en la nube propio. Corre en tu computadora y habla con la consola por tu red local. Lo que escribes pasa por la app de IA que elijas, bajo los términos de esa app.", "faq.q2": "¿Con qué apps de IA funciona?", "faq.a2": "Claude, Codex, Cursor y Gemini. El instalador te pregunta cuáles conectar.", "faq.q3": "¿Es seguro usarlo durante un servicio o un show?", "faq.a3": "Todavía no. Los cambios llegan al PA de inmediato y no hay confirmación. Pruébalo en un ensayo o cuando no haya nada en vivo. Casi todo cambio se puede deshacer, pero un fader que ya se movió ya se escuchó.", "faq.q4": "¿Funciona con mi Midas M32?", "faq.a4": "No se ha probado en una. Se ha revisado en una Behringer X32 con firmware 4.06.", "faq.q5": "¿Qué pasa con mis escenas guardadas después de reordenar?", "faq.a5": "Las otras escenas guardadas conservan el orden anterior, así que al cargar una vuelve el orden viejo. X32 MCP puede guardar el orden nuevo en la escena actual (antes copia la versión anterior a un espacio libre) o en una escena nueva.", "faq.q6": "¿Puede mover los FX returns?", "faq.a6": "No. Cada FX return pertenece a su slot de efecto. Se pueden mover canales, entradas aux, buses, matrices y DCAs, de un tipo a la vez.", "faq.q7": "¿Podría restablecer mi consola de fábrica por error?", "faq.a7": "No. Restablecer de fábrica, formatear la tarjeta SD, borrar grabaciones y marcadores y cambiar la IP están bloqueados, salvo que el dueño los active.", "faq.q8": "¿Dónde se guardan las copias y el registro?", "faq.a8": "En tu computadora, en una carpeta llamada .x32_mcp dentro de tu carpeta personal, a menos que elijas otro lugar.", "faq.q9": "¿Puede actualizar el firmware de mi consola?", "faq.a9": "No. Las actualizaciones de firmware no se pueden hacer por la red.", "faq.q10": "¿Tengo que saber programar?", "faq.a10": "No. El instalador hace la configuración. Lo único que escribes es una línea en Terminal si usas Mac.", "faq.q11": "¿Lo hace Behringer?", "faq.a11": "No. Es un proyecto independiente de código abierto.", "foot.mit": "X32 MCP es software libre con licencia MIT.", "foot.legal": "No tiene afiliación con Behringer, Midas ni Music Tribe, ni cuenta con su aval o patrocinio. Behringer, X32, Midas y M32 pertenecen a sus dueños y se nombran aquí solo para decir con qué funciona el software.", "foot.illus": "Las demos animadas de esta página son ilustraciones, no grabaciones de una consola real.", "end.h": "En el próximo ensayo, solo pídelo.", "end.p": "Descárgalo, pruébalo con el PA apagado y mira cómo se ordena tu lista de entradas."}};
+let LANG='en';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pickLang(){try{const s=localStorage.getItem('x32lang');if(s==='en'||s==='es')return s}catch(e){}
+ const l=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();return l.startsWith('es')?'es':'en'}
+function t(k,o){let s=(D[LANG]&&D[LANG][k])??D.en[k]??k;if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s}
+function applyLang(){
+ document.documentElement.lang=LANG;
+ $$('[data-i]').forEach(e=>{e.innerHTML=t(e.dataset.i)});
+ $$('[data-i-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.iAria)));
+ $$('[data-i-title]').forEach(e=>e.setAttribute('title',t(e.dataset.iTitle)));
+ document.title=t('meta.title');
+ const m=$('meta[name=description]');if(m)m.content=t('meta.desc');
+ $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+ document.dispatchEvent(new CustomEvent('langchange'));
+}
+function setLang(l){LANG=l;try{localStorage.setItem('x32lang',l)}catch(e){}applyLang()}
+function say(msg){const l=$('#live');if(l){l.textContent='';setTimeout(()=>l.textContent=msg,30)}}
+function copyText(txt){
+ if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(txt);
+ return new Promise((res,rej)=>{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?res():rej()})}
+document.addEventListener('click',e=>{
+ const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);return}
+ const cb=e.target.closest('[data-copy]');if(cb){
+  const el=document.getElementById(cb.dataset.copy);const txt=el.textContent;
+  const lab=$('[data-i]',cb);
+  copyText(txt).then(()=>{cb.classList.add('done');lab.dataset.i='ui.copied';lab.textContent=t('ui.copied');say(t('ui.copied'));
+   setTimeout(()=>{cb.classList.remove('done');lab.dataset.i='ui.copy';lab.textContent=t('ui.copy')},1600)}).catch(()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)});
+ }});
+LANG=pickLang();
+
+const CH=[{c:'rd',i:1},{c:'rd',i:2},{c:'bl',i:3},{c:'gn',i:4},{c:'wh',i:5},{c:'cy',i:6},{c:'cy',i:7},{c:'mg',i:8}];
+let order=[0,1,2,3,4,5,6,7],last=null,drag=null,typeTimer=0,touched=false;
+const track=$('#track'),sentence=$('#sentence'),logEl=$('#log'),srsay=$('#srsay');
+const vert=()=>matchMedia('(max-width:719px)').matches;
+const blks=CH.map((o,id)=>{const b=document.createElement('button');b.type='button';b.className='blk c-'+o.c;b.dataset.id=id;b.setAttribute('aria-describedby','hint');
+ b.innerHTML='<span class="nm" data-i="demo.n'+id+'"></span><span class="in">In '+o.i+'</span><span class="grip" aria-hidden="true"></span>';return b});
+const nums=[0,1,2,3,4,5,6,7].map(i=>{const s=document.createElement('span');s.className='snum';s.setAttribute('aria-hidden','true');s.textContent=i+1;s.style.setProperty('--s',i);return s});
+nums.forEach(n=>track.appendChild(n));blks.forEach(b=>track.appendChild(b));
+function layout(skip){order.forEach((id,pos)=>{if(id!==skip)blks[id].style.setProperty('--s',pos)})}
+function aria(){blks.forEach(b=>{const id=+b.dataset.id;b.setAttribute('aria-label',t('demo.c_pos',{name:t('demo.n'+id),n:order.indexOf(id)+1}))})}
+function typeSentence(txt){
+ clearTimeout(typeTimer);
+ if(RM()){sentence.textContent=txt;return}
+ let i=0;sentence.textContent='';(function step(){i++;sentence.textContent=txt.slice(0,i);if(i<txt.length)typeTimer=setTimeout(step,22)})();
+}
+function announce(id,n){
+ last={id,n};
+ const txt=t('demo.c_move',{name:t('demo.n'+id),n});
+ typeSentence(txt);logEl.classList.remove('idle');logEl.textContent=t('demo.c_log');
+ srsay.textContent=t('demo.c_moved',{name:t('demo.n'+id),n})+'. '+t('demo.c_log');
+ blks.forEach(b=>b.classList.remove('hot'));blks[id].classList.add('hot');
+}
+function idle(){last=null;sentence.textContent='';logEl.classList.add('idle');logEl.textContent=t('demo.c_idle')}
+function moveTo(id,pos,silent){const from=order.indexOf(id);if(from===pos)return false;order.splice(from,1);order.splice(pos,0,id);layout(drag&&drag.id);aria();if(!silent)announce(id,pos+1);return true}
+/* pointer drag */
+track.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.blk');if(!b||e.button>0)return;
+ if(vert()&&!e.target.closest('.grip'))return;
+ touched=true;const id=+b.dataset.id,r=b.getBoundingClientRect(),tr=track.getBoundingClientRect(),v=vert();
+ drag={id,b,v,start:order.indexOf(id),ox:e.clientX-r.left,oy:e.clientY-r.top,tr};
+ b.setPointerCapture(e.pointerId);b.classList.add('drag');b.style.transition='transform .2s,box-shadow .2s';e.preventDefault();
+});
+track.addEventListener('pointermove',e=>{
+ if(!drag)return;const {b,v,tr,id}=drag;
+ const tr2=track.getBoundingClientRect();
+ if(v){const y=Math.max(0,Math.min(tr2.height-58,e.clientY-tr2.top-drag.oy));b.style.top=y+'px';
+  const pos=Math.max(0,Math.min(7,Math.round(y/64)));moveTo(id,pos,true)}
+ else{const x=Math.max(0,Math.min(tr2.width-b.offsetWidth,e.clientX-tr2.left-drag.ox));b.style.left=x+'px';
+  const pos=Math.max(0,Math.min(7,Math.floor((x+b.offsetWidth/2)/(tr2.width/8))));moveTo(id,pos,true)}
+});
+function endDrag(e){
+ if(!drag)return;const {b,id,start}=drag;drag=null;
+ b.classList.remove('drag');b.style.left='';b.style.top='';b.style.transition='';b.style.setProperty('--s',order.indexOf(id));
+ const n=order.indexOf(id);if(n!==start)announce(id,n+1);
+}
+track.addEventListener('pointerup',endDrag);track.addEventListener('pointercancel',endDrag);
+/* keyboard */
+track.addEventListener('keydown',e=>{
+ const b=e.target.closest('.blk');if(!b)return;const id=+b.dataset.id,p=order.indexOf(id);let np=p;
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp')np=p-1;else if(e.key==='ArrowRight'||e.key==='ArrowDown')np=p+1;else if(e.key==='Home')np=0;else if(e.key==='End')np=7;else return;
+ e.preventDefault();touched=true;np=Math.max(0,Math.min(7,np));if(moveTo(id,np))b.focus();
+});
+/* buttons */
+$('#reset').addEventListener('click',()=>{order=[0,1,2,3,4,5,6,7];layout();aria();blks.forEach(b=>b.classList.remove('hot'));idle();srsay.textContent=''});
+$('#auto').addEventListener('click',()=>{touched=true;const id=order[order.length-1];moveTo(id,0)});
+document.addEventListener('langchange',()=>{aria();if(last){sentence.textContent=t('demo.c_move',{name:t('demo.n'+last.id),n:last.n});logEl.textContent=t('demo.c_log')}else logEl.textContent=t('demo.c_idle')});
+applyLang();layout();aria();idle();
+addEventListener('resize',()=>{layout()});
+if(!RM())setTimeout(()=>{if(!touched){moveTo(5,0)}},1500);
+</script>
+</body>
+</html>

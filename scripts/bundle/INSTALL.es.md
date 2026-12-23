@@ -4,28 +4,28 @@ X32 MCP permite que un asistente de IA (Claude, Codex, Cursor, Gemini CLI) mire 
 leer nombres y niveles de canales, mover canales, cambiar envíos, guardar escenas.
 
 **Los cambios llegan al PA al instante y no se confirman.** Pruébalo primero con el sistema apagado o las salidas
-principales silenciadas. Cada cambio queda registrado y se puede deshacer ("deshaz eso").
+principales silenciadas. Los cambios quedan registrados y casi todos se pueden deshacer ("deshaz eso").
 
 ## Antes de empezar
 
-- Un ordenador en la **misma red** que la consola (cable o Wi-Fi del mismo router).
+- Una computadora en la **misma red** que la consola (cable o Wi-Fi del mismo router).
 - Una aplicación de IA ya instalada: Claude Desktop, Claude Code, Codex, Cursor o Gemini CLI.
 - Internet, una vez: el instalador descarga Python y algunas bibliotecas.
 - La dirección IP de la consola si la sabes (en la X32: Setup > Network). El instalador también puede buscarla.
 
 ## Instalar en Mac
 
-1. Descomprime la descarga (doble clic en `x32-mcp.zip`). Mantén junta la carpeta `x32-mcp`.
+1. Cierra las aplicaciones de IA que quieras conectar, para que no sobrescriban los ajustes nuevos. Descomprime la descarga (doble clic en `x32-mcp.zip`). Mantén junta la carpeta `x32-mcp`.
 2. Abre **Terminal** (Cmd+Espacio, escribe "Terminal").
 3. Escribe `bash ` (con un espacio detrás), **arrastra el archivo `install-mac.sh` de la carpeta a la ventana de Terminal** y pulsa **Enter**.
    (Así macOS no bloquea un script descargado.)
 4. Si dice que necesita `uv` (una herramienta pequeña y gratuita que instala programas de Python), escribe `s` y Enter.
 5. Elige tu consola de la lista (o escribe su IP) y elige las aplicaciones de IA que conectar (Enter = todas las encontradas).
-6. Cierra la aplicación de IA por completo y ábrela de nuevo.
+6. Abre de nuevo la aplicación de IA.
 
 ## Instalar en Windows
 
-1. Descomprime la descarga (clic derecho en `x32-mcp.zip` > Extraer todo).
+1. Cierra las aplicaciones de IA que quieras conectar. Descomprime la descarga (clic derecho en `x32-mcp.zip` > Extraer todo).
 2. Clic derecho en `install-windows.ps1` > **Ejecutar con PowerShell**.
 3. Si Windows lo bloquea, abre PowerShell en esa carpeta y ejecuta:
    `powershell -ExecutionPolicy Bypass -File install-windows.ps1`
@@ -37,7 +37,7 @@ Abre la aplicación de IA y di:
 
 - "Dame un resumen de mi X32."
 - "¿Qué canales están en mute?"
-- "Haz una instantánea de la mesa antes de empezar."
+- "Guarda una copia de la consola antes de empezar."
 - "Mueve el canal 12 a la posición 5." (Pide antes una simulación: "enséñame qué cambiaría".)
 - "Deshaz el último cambio."
 
@@ -63,7 +63,7 @@ El registro de cambios y las instantáneas quedan en la carpeta `.x32_mcp` de tu
 
 ## Solución de problemas
 
-- **"Ninguna consola respondió."** Comprueba que el ordenador y la consola están en la misma red y que ningún cortafuegos
+- **"Ninguna consola respondió."** Comprueba que la computadora y la consola están en la misma red y que ningún cortafuegos
   bloquea la conexión. Escribe la IP a mano.
 - **La aplicación de IA no muestra la X32.** Ciérrala por completo (Cmd+Q en Mac, ciérrala también en la bandeja del sistema
   en Windows) y ábrela de nuevo. Ejecuta el instalador otra vez y comprueba que tu aplicación aparece en la lista.
