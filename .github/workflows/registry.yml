@@ -1,0 +1,32 @@
+# Lists a release in the MCP Registry. Runs when a release is published, or by hand with its tag.
+name: MCP Registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.1.0
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # proves to the registry that this is juandozuna's repository; no password is stored
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz
+    steps:
+      - run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern server.json --pattern saymix.mcpb
+      - name: Check that the bundle is the one described
+        run: test "$(sha256sum saymix.mcpb | cut -d' ' -f1)" = "$(jq -r '.packages[0].fileSha256' server.json)"
+      - run: |
+          curl -fsSL "$PUBLISHER" -o publisher.tar.gz
+          echo "19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+      - run: ./mcp-publisher login github-oidc && ./mcp-publisher publish
