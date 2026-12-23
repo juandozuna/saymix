@@ -1,0 +1,71 @@
+# X32 MCP
+
+> X32 MCP is a free, open-source MCP server for the Behringer X32 digital mixer. It is a small program on your computer that lets an AI app read and control the console over your network. MCP (Model Context Protocol) is the open standard AI apps use to connect to outside tools.
+
+- Website: https://juandozuna.github.io/x32-mcp/ (Spanish: https://juandozuna.github.io/x32-mcp/es/)
+- Code: https://github.com/juandozuna/x32-mcp
+- Download, version 1.0.0: https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip
+- Install guide: https://github.com/juandozuna/x32-mcp/blob/main/scripts/bundle/INSTALL.md
+
+## Reorder X32 channels without re-plugging a thing
+The X32 has no single “move channel” command that a program can send. X32 MCP moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is. A real 32-channel move kept all 32 sources and all 512 bus sends identical. Tried on one X32 with firmware 4.06.
+
+## Limits
+- Changes reach the PA immediately, with no “are you sure?”. Try it when nothing is live.
+- Checked on one X32 with firmware 4.06.
+- Many tools have only been run against a simulator so far.
+- Midas M32: untested.
+- FX returns can't be moved.
+- Other saved scenes keep the old channel order.
+- Overwriting or deleting snippets and library presets can't be undone.
+- The installer needs internet the first time.
+- On Windows, the installer passes automated tests, but nobody has used it with a real console yet.
+
+## Questions
+### Can AI control a Behringer X32?
+Yes. The X32 accepts remote control over the network (OSC, UDP port 10023). X32 MCP connects that to AI apps such as Claude, Codex, Cursor and Gemini, so you can ask for changes in plain words.
+
+### How do I move or reorder channels on a Behringer X32?
+With X32 MCP, ask for the order you want, for example “put the vocals on channels 1 and 2”. It moves each strip with its source, EQ, dynamics, sends and groups. You can also move channels by hand in other software, such as the Mixing Station app.
+
+### Will the AI mix my show by listening to it?
+No. It doesn't hear the audio. It can read levels, meters and settings, and it changes what you ask for. Your ears still make the decisions.
+
+### Does it cost anything?
+X32 MCP is free and MIT licensed. The AI app you connect it to has its own pricing and may need its own account or subscription.
+
+### Does it send my mix to the cloud?
+X32 MCP has no cloud service of its own. It runs on your computer and talks to the console on your local network. What you type goes through the AI app you chose, under that app's own terms.
+
+### Which AI apps work?
+Claude Desktop, Claude Code, Codex, Cursor and Gemini CLI. The installer asks which ones to connect. It doesn't connect the ChatGPT app; from OpenAI, it works with Codex.
+
+### Is it safe to use during a service or a show?
+Not yet. Changes reach the PA immediately and there is no confirmation. Try it in rehearsal or when nothing is live. Nearly every change can be undone, but a fader that moved is already heard.
+
+### Will it work with my Midas M32?
+It has not been tested on one. It has been checked on one Behringer X32 with firmware 4.06.
+
+### What happens to my saved scenes after a reorder?
+Other saved scenes keep the old channel order, so loading one brings the old order back. You can have X32 MCP save the new order into the current scene (the old version is copied to a free slot first) or into a new scene.
+
+### Can it move FX returns?
+No. Each FX return belongs to its effect slot. Channels, aux inputs, buses, matrices and DCAs can move, one kind at a time.
+
+### Could it factory-reset my console by mistake?
+No. Factory reset, SD card format, deleting recordings and markers, and IP changes are blocked unless the owner enables them.
+
+### Where are the snapshots and the log kept?
+On your computer, in a folder called .x32_mcp in your home folder, unless you choose another place.
+
+### Can it update my console's firmware?
+No. Firmware updates can't be done over the network.
+
+### Do I need to know how to code?
+No. The installer does the setup. The only thing you type is one line in Terminal on a Mac.
+
+### Is this made by Behringer?
+No. It is an independent open-source project.
+
+### Are there other MCP servers for the X32?
+Yes, there are several open-source ones, and one even shares this name. This one focuses on reordering channels, undoing changes, and an installer for people who don't code. Its home is github.com/juandozuna/x32-mcp.

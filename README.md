@@ -1,7 +1,14 @@
-# X32 MCP
+# X32 MCP: control a Behringer X32 with AI
 
-Lets AI agents control a Behringer X32 / Midas M32 over the network (OSC, UDP 10023): reorder channels, mix, patch,
-manage scenes, and reach every other parameter.
+[![Eight channel strips and the sentence "Move Vox 1 to channel 1"](docs/og.png)](https://juandozuna.github.io/x32-mcp/)
+
+A free MCP server that lets AI apps (Claude, Codex, Cursor, Gemini CLI) control a Behringer X32 digital mixer over the
+network in plain words: reorder channels without re-plugging, mix, patch, manage scenes, and reach every other
+parameter (OSC, UDP 10023).
+
+**[Website and install guide](https://juandozuna.github.io/x32-mcp/)** ·
+**[Sitio y guía en español](https://juandozuna.github.io/x32-mcp/es/)** ·
+**[Download](https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip)**
 
 Status: checked on an X32 with firmware 4.06: reading, single writes, undo, scene saving, renaming, bus sends and
 reordering (a full 32-channel move kept every source and send). The remaining tools have only run against the simulator,
