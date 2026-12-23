@@ -34,7 +34,7 @@ def build_server(console: Console) -> MCPServer:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """`x32-mcp` starts the server. `x32-mcp setup` connects it to AI apps; `--version` and `--help` just print."""
+    """`saymix` starts the server. `saymix setup` connects it to AI apps; `--version` and `--help` just print."""
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["setup"]:
         from .setup import run
@@ -43,12 +43,12 @@ def main(argv: list[str] | None = None) -> None:
     if args[:1] in (["--version"], ["-V"]):
         from .setup import _version
 
-        print(f"x32-mcp {_version()}")
+        print(f"saymix {_version()}")
         return
     if args[:1] in (["--help"], ["-h"]):
-        print("x32-mcp: MCP server for Behringer X32 / Midas M32 consoles (started by your AI app).\n"
-              "  x32-mcp setup [--remove]   find the console and connect your AI apps\n"
-              "  x32-mcp --version")
+        print("saymix: MCP server for Behringer X32 / Midas M32 consoles (started by your AI app).\n"
+              "  saymix setup [--remove]   find the console and connect your AI apps\n"
+              "  saymix --version")
         return
     build_server(Console.from_env()).run("stdio")
 

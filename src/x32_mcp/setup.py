@@ -1,4 +1,4 @@
-"""`x32-mcp setup`: find the console and connect it to the AI apps installed on this computer.
+"""`saymix setup`: find the console and connect it to the AI apps installed on this computer.
 
 Plain standard library on purpose. The only thing sent to the network is /xinfo, which just asks a console who it is.
 """
@@ -29,7 +29,7 @@ SERVER = "x32"
 
 MESSAGES: dict[str, dict[str, str]] = {
     "en": {
-        "title": "X32 MCP setup",
+        "title": "Saymix setup",
         "looking": "Looking for X32 / M32 consoles on this network...",
         "scanning": "No answer yet. Trying every address on {net}.x ...",
         "found": "Consoles found:",
@@ -52,14 +52,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "warn": "WARNING: changes reach the PA immediately and are not confirmed. Try it with the system off first.",
         "destructive": "Dangerous commands (factory reset, format, IP change) stay OFF.",
         "next": "Next: quit the app completely, open it again and say: \"Give me an overview of my X32\".",
-        "uninstall": "To uninstall completely, run:  uv tool uninstall x32-mcp",
+        "uninstall": "To uninstall completely, run:  uv tool uninstall saymix",
         "need_host": "No console chosen. Use --host 192.168.1.50",
         "many": "More than one console answered; choose one with --host.",
         "bad_apps": "Unknown app name: {name}. Choose from: {names}",
         "nothing_done": "Nothing was changed.",
     },
     "es": {
-        "title": "Configuracion de X32 MCP",
+        "title": "Configuracion de Saymix",
         "looking": "Buscando consolas X32 / M32 en esta red...",
         "scanning": "Sin respuesta todavia. Probando todas las direcciones de {net}.x ...",
         "found": "Consolas encontradas:",
@@ -82,7 +82,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "warn": "AVISO: los cambios llegan al PA al instante y no se confirman. Pruebalo antes con el sistema apagado.",
         "destructive": "Los comandos peligrosos (reset de fabrica, formatear, cambiar IP) siguen DESACTIVADOS.",
         "next": "Ahora: cierra la aplicacion del todo, abrela de nuevo y di: \"Dame un resumen de mi X32\".",
-        "uninstall": "Para desinstalar del todo, ejecuta:  uv tool uninstall x32-mcp",
+        "uninstall": "Para desinstalar del todo, ejecuta:  uv tool uninstall saymix",
         "need_host": "No se eligio ninguna consola. Usa --host 192.168.1.50",
         "many": "Respondio mas de una consola; elige una con --host.",
         "bad_apps": "Aplicacion desconocida: {name}. Elige entre: {names}",
@@ -240,14 +240,14 @@ class Edit:
 
 
 def server_command() -> str:
-    """Absolute path of the installed x32-mcp program. Desktop apps do not see the shell PATH."""
+    """Absolute path of the installed saymix program. Desktop apps do not see the shell PATH."""
     for candidate in (Path(sys.argv[0]), Path(sys.argv[0] + ".exe")):
-        if candidate.stem == "x32-mcp" and candidate.is_file():
+        if candidate.stem == "saymix" and candidate.is_file():
             return str(candidate.absolute())
-    sibling = Path(sys.executable).parent / ("x32-mcp.exe" if sys.platform == "win32" else "x32-mcp")
+    sibling = Path(sys.executable).parent / ("saymix.exe" if sys.platform == "win32" else "saymix")
     if sibling.is_file():
         return str(sibling)
-    return shutil.which("x32-mcp") or "x32-mcp"
+    return shutil.which("saymix") or "saymix"
 
 
 def build_entry(old: dict[str, Any] | None, command: str, host: str, port: int, typed: bool) -> dict[str, Any]:
@@ -411,7 +411,7 @@ def _version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
-        return version("x32-mcp")
+        return version("saymix")
     except PackageNotFoundError:
         return "unknown"
 
@@ -481,14 +481,14 @@ def _choose_apps(args: argparse.Namespace, ask: Callable[[str], str], out: Calla
 
 def run(argv: list[str], ask: Callable[[str], str] = input, out: Callable[[str], None] = print,
         home: Path | None = None, found: list[Console] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="x32-mcp setup", description="Connect your X32 to your AI apps.")
+    parser = argparse.ArgumentParser(prog="saymix setup", description="Connect your X32 to your AI apps.")
     parser.add_argument("--host", help="IP address of the console, e.g. 192.168.1.50")
     parser.add_argument("--port", type=int, default=PORT, help=argparse.SUPPRESS)
     parser.add_argument("--apps", help="claude-desktop,claude-code,codex,cursor,gemini or all")
     parser.add_argument("--yes", action="store_true", help="do not ask questions")
     parser.add_argument("--lang", choices=["en", "es"], help="language of the messages")
     parser.add_argument("--remove", action="store_true", help="take the X32 out of the AI apps")
-    parser.add_argument("--version", action="version", version=f"x32-mcp {_version()}")
+    parser.add_argument("--version", action="version", version=f"saymix {_version()}")
     args = parser.parse_args(argv)
     msg = MESSAGES[args.lang or detect_language()]
     apps = known_apps(home or Path.home())

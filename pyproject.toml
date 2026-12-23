@@ -1,7 +1,7 @@
 [project]
-name = "x32-mcp"
+name = "saymix"
 version = "1.0.0"
-description = "MCP server for full control of Behringer X32 / Midas M32 consoles over OSC"
+description = "Saymix, an X32 MCP server: control a Behringer X32 mixer from AI apps in plain words"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -9,7 +9,8 @@ requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3"]
 
 [project.scripts]
-x32-mcp = "x32_mcp.server:main"
+saymix = "x32_mcp.server:main"
+x32-mcp = "x32_mcp.server:main"  # the name before 1.1; existing app settings still use it
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]

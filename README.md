@@ -1,14 +1,14 @@
-# X32 MCP: control a Behringer X32 with AI
+# Saymix: an X32 MCP server to control a Behringer X32 with AI
 
-[![Eight channel strips and the sentence "Move Vox 1 to channel 1"](docs/og.png)](https://juandozuna.github.io/x32-mcp/)
+[![Eight channel strips and the sentence "Move Vox 1 to channel 1"](docs/og.png)](https://juandozuna.github.io/saymix/)
 
 A free MCP server that lets AI apps (Claude, Codex, Cursor, Gemini CLI) control a Behringer X32 digital mixer over the
 network in plain words: reorder channels without re-plugging, mix, patch, manage scenes, and reach every other
 parameter (OSC, UDP 10023).
 
-**[Website and install guide](https://juandozuna.github.io/x32-mcp/)** ·
-**[Sitio y guía en español](https://juandozuna.github.io/x32-mcp/es/)** ·
-**[Download](https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip)**
+**[Website and install guide](https://juandozuna.github.io/saymix/)** ·
+**[Sitio y guía en español](https://juandozuna.github.io/saymix/es/)** ·
+**[Download](https://github.com/juandozuna/saymix/releases/latest/download/saymix.zip)**
 
 Status: checked on an X32 with firmware 4.06: reading, single writes, undo, scene saving, renaming, bus sends and
 reordering (a full 32-channel move kept every source and send). The remaining tools have only run against the simulator,
@@ -18,28 +18,28 @@ and no M32 has been tested; try them first when nothing is live.
 
 ## Install (for sound engineers)
 
-1. Quit the AI apps you want to connect. Download **[x32-mcp.zip](https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip)** and unzip it.
+1. Quit the AI apps you want to connect. Download **[saymix.zip](https://github.com/juandozuna/saymix/releases/latest/download/saymix.zip)** and unzip it.
 2. Mac: open Terminal, type `bash ` (with a space), drag `install-mac.sh` into the window, press Enter.
    Windows: right-click `install-windows.ps1` > Run with PowerShell.
 3. Pick your console and your AI apps (Claude Desktop, Claude Code, Codex, Cursor, Gemini CLI), open the app and say
    "Give me an overview of my X32".
 
 The zip contains step-by-step guides in English (`INSTALL.md`) and Spanish (`INSTALL.es.md`). Website:
-https://juandozuna.github.io/x32-mcp/
+https://juandozuna.github.io/saymix/
 
 On Windows the installer and tests pass automatically on GitHub, but nobody has used it with a real console yet. The Midas
 M32 has not been tested. To connect or disconnect later:
-`x32-mcp setup` and `x32-mcp setup --remove` (options: `--host`, `--apps`, `--yes`, `--lang en|es`).
+`saymix setup` and `saymix setup --remove` (options: `--host`, `--apps`, `--yes`, `--lang en|es`).
 
 ## For developers
 
 The website is built from `site/` with `python3 site/build.py` (writes `docs/index.html`).
-Build the download with `bash scripts/build_bundle.sh` (writes `dist/x32-mcp.zip` and `dist/SHA256SUMS.txt`).
+Build the download with `bash scripts/build_bundle.sh` (writes `dist/saymix.zip` and `dist/SHA256SUMS.txt`).
 
 ## Run
 
 ```sh
-X32_HOST=192.168.1.50 uv run x32-mcp
+X32_HOST=192.168.1.50 uv run saymix
 ```
 
 | Variable | Meaning |
@@ -52,7 +52,7 @@ X32_HOST=192.168.1.50 uv run x32-mcp
 Example client entry (Claude, Cursor, Gemini):
 
 ```json
-{"mcpServers": {"x32": {"command": "uv", "args": ["run", "--directory", "/path/to/x32_mcp", "x32-mcp"],
+{"mcpServers": {"x32": {"command": "uv", "args": ["run", "--directory", "/path/to/x32_mcp", "saymix"],
                         "env": {"X32_HOST": "192.168.1.50"}}}}
 ```
 

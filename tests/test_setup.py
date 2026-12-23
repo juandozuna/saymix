@@ -13,7 +13,7 @@ from simulator import Simulator
 from x32_mcp import server, setup
 from x32_mcp.setup import Refused, change_server, known_apps
 
-CMD = "/opt/tools/x32-mcp"
+CMD = "/opt/tools/saymix"
 
 
 def entry(host: str = "192.168.1.50", **extra: object) -> dict:
@@ -226,7 +226,7 @@ def test_run_end_to_end_non_interactive(sim: Simulator, tmp_path: Path, monkeypa
 
     setup.run(["--yes", "--lang", "es", "--remove", "--apps", "cursor,codex"], out=lines.append, home=tmp_path)
     assert "x32" not in json.loads((tmp_path / ".cursor/mcp.json").read_text())["mcpServers"]
-    assert "uv tool uninstall x32-mcp" in lines[-1]
+    assert "uv tool uninstall saymix" in lines[-1]
 
 
 def test_run_interactive_unanswered_ip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -264,7 +264,7 @@ def test_main_dispatch(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFi
     server.main([])
     assert started == ["stdio"]
     server.main(["--version"])
-    assert capsys.readouterr().out.startswith("x32-mcp 1.")
+    assert capsys.readouterr().out.startswith("saymix 1.")
     with pytest.raises(SystemExit) as exc:
         server.main(["setup", "--help"])
     assert exc.value.code == 0 and started == ["stdio"]

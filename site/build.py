@@ -22,12 +22,12 @@ def flat(d, p=""):
 D = {l: flat(C[l]) for l in C}
 assert set(D["en"]) == set(D["es"]), set(D["en"]) ^ set(D["es"])
 
-SITE = "https://juandozuna.github.io/x32-mcp/"
+SITE = "https://juandozuna.github.io/saymix/"
 URLS = {"en": SITE, "es": SITE + "es/"}
 VERSION = tomllib.loads((H.parent / "pyproject.toml").read_text())["project"]["version"]
-REPO = "https://github.com/juandozuna/x32-mcp"
-ZIP = "https://github.com/juandozuna/x32-mcp/releases/latest/download/x32-mcp.zip"
-JSON_CFG = '{\n  "mcpServers": {\n    "x32": {\n      "command": "x32-mcp",\n      "env": { "X32_HOST": "192.168.1.50" }\n    }\n  }\n}'
+REPO = "https://github.com/juandozuna/saymix"
+ZIP = "https://github.com/juandozuna/saymix/releases/latest/download/saymix.zip"
+JSON_CFG = '{\n  "mcpServers": {\n    "x32": {\n      "command": "saymix",\n      "env": { "X32_HOST": "192.168.1.50" }\n    }\n  }\n}'
 
 def copybtn(target, cls="copy"):
     return (f'<button type="button" class="{cls}" data-copy="{target}" data-i-aria="ui.copy_aria" data-i-title="ui.copy_aria">'
@@ -62,10 +62,10 @@ MACROS = {
  "{{LIMITS}}": lambda: lis("limits.l", 9),
  "{{TRAVELS}}": lambda: lis("reorder.t", 6),
  "{{JSON}}": lambda: code("cfg", JSON_CFG),
- "{{REMOVE_MAC}}": lambda: code("rm", "~/.local/bin/x32-mcp setup --remove\nuv tool uninstall x32-mcp"),
- "{{REMOVE_WIN}}": lambda: code("rw", '& "$env:USERPROFILE\\.local\\bin\\x32-mcp.exe" setup --remove\nuv tool uninstall x32-mcp'),
+ "{{REMOVE_MAC}}": lambda: code("rm", "~/.local/bin/saymix setup --remove\nuv tool uninstall saymix"),
+ "{{REMOVE_WIN}}": lambda: code("rw", '& "$env:USERPROFILE\\.local\\bin\\saymix.exe" setup --remove\nuv tool uninstall saymix'),
  "{{WINCMD}}": lambda: code("wc", "powershell -ExecutionPolicy Bypass -File install-windows.ps1"),
- "{{DEVCMD}}": lambda: code("dv", "uv tool install git+https://github.com/juandozuna/x32-mcp"),
+ "{{DEVCMD}}": lambda: code("dv", "uv tool install git+https://github.com/juandozuna/saymix"),
 
  "{{MACCMD}}": lambda: code("mc", "bash "),
  "{{HELLO}}": lambda: f'<div class="code"><pre id="hi" tabindex="0"><code data-i="install.s5p"></code></pre>{copybtn("hi")}</div>',
@@ -99,7 +99,7 @@ document.addEventListener('click',e=>{
 
 def structured_data(code, text):
     app = {
-        "@type": "SoftwareApplication", "@id": SITE + "#app", "name": "X32 MCP", "description": text["hero.what"],
+        "@type": "SoftwareApplication", "@id": SITE + "#app", "name": "Saymix", "description": text["hero.what"],
         "url": URLS[code], "image": SITE + "og.png", "applicationCategory": "MultimediaApplication",
         "operatingSystem": "macOS, Windows", "softwareVersion": VERSION, "downloadUrl": ZIP, "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
@@ -155,7 +155,7 @@ def build_llms():
     text = D["en"]
     section = lambda prefix, n: "\n".join(f"- {text[f'{prefix}{i}']}" for i in range(n))
     faq = "\n\n".join(f"### {text[f'faq.q{i}']}\n{text[f'faq.a{i}']}" for i in range(16))
-    (H.parent / "docs" / "llms.txt").write_text(f"""# X32 MCP
+    (H.parent / "docs" / "llms.txt").write_text(f"""# Saymix
 
 > {text['hero.what']}
 

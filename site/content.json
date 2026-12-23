@@ -1,7 +1,7 @@
 {
  "en": {
   "meta": {
-   "title": "X32 MCP: control your Behringer X32 with AI",
+   "title": "Saymix: control your Behringer X32 with AI | X32 MCP server",
    "desc": "Free MCP server that lets Claude, Codex, Cursor and Gemini control a Behringer X32 mixer in plain words. Reorder channels, mix and save scenes. Mac and Windows.",
    "og_alt": "Eight colour-coded channel strips above the sentence: Move Vox 1 to channel 1."
   },
@@ -37,8 +37,8 @@
   },
   "hero": {
    "c_h1": "Drag a channel. Nothing gets re-plugged.",
-   "sub": "Here you drag. On your console you just ask: X32 MCP lets AI apps such as Claude, Codex, Cursor and Gemini run your Behringer X32 in plain words. Free and open source.",
-   "what": "X32 MCP is a free, open-source MCP server for the Behringer X32 digital mixer. It is a small program on your computer that lets an AI app read and control the console over your network. MCP (Model Context Protocol) is the open standard AI apps use to connect to outside tools."
+   "sub": "Here you drag. On your console you just ask: Saymix lets AI apps such as Claude, Codex, Cursor and Gemini run your Behringer X32 in plain words. Free and open source.",
+   "what": "Saymix is a free, open-source X32 MCP server: it connects AI apps to the Behringer X32 digital mixer. It is a small program on your computer that lets an AI app read and control the console over your network. MCP (Model Context Protocol) is the open standard AI apps use to connect to outside tools."
   },
   "trust": {
    "free": "Free",
@@ -68,7 +68,7 @@
   },
   "reorder": {
    "h": "Reorder X32 channels without re-plugging a thing",
-   "p": "The X32 has no single “move channel” command that a program can send. X32 MCP moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is.",
+   "p": "The X32 has no single “move channel” command that a program can send. Saymix moves the whole strip and everything that points to it, so the sound stays the same and every cable stays where it is.",
    "travels": "What travels with a strip",
    "t0": "Name and colour",
    "t1": "EQ, gate and compressor",
@@ -86,8 +86,8 @@
    "h": "How AI controls your X32",
    "s1t": "You say it",
    "s1d": "In your AI app, type what you want in plain words.",
-   "s2t": "The app asks X32 MCP",
-   "s2d": "X32 MCP runs on your computer and turns the request into console commands.",
+   "s2t": "The app asks Saymix",
+   "s2d": "Saymix runs on your computer and turns the request into console commands.",
    "s3t": "The desk changes, and it is checked",
    "s3d": "Commands go to the console over your network. The result is read back and written to a log."
   },
@@ -116,12 +116,12 @@
    "l8": "On Windows, the installer passes automated tests, but nobody has used it with a real console yet."
   },
   "install": {
-   "h": "Install X32 MCP in five steps",
+   "h": "Install Saymix in five steps",
    "intro": "No programming needed. You will type one line, once.",
    "s1t": "Put the computer and the console on the same network",
    "s1d": "Plug the console into the same router or switch your computer uses.",
    "s2t": "Download and unzip",
-   "s2d": "Download x32-mcp.zip, then double-click it to unzip.",
+   "s2d": "Download saymix.zip, then double-click it to unzip.",
    "s3t": "Quit your AI apps, then run the installer",
    "s3mac": "Open Terminal. Type bash and a space. Drag the file install-mac.sh into the Terminal window. Press Enter.",
    "s3win": "Right-click install-windows.ps1 and choose Run with PowerShell.",
@@ -132,14 +132,14 @@
    "s5p": "Give me an overview of my X32",
    "mac_cmd_label": "What you type in Terminal (then drag the file in):",
    "manual_h": "Manual setup, for developers",
-   "manual_p": "Install the package with uv, then add the block below to your AI app's MCP settings. Replace the address with your console's. If the app can't find x32-mcp, use its full path.",
+   "manual_p": "Install the package with uv, then add the block below to your AI app's MCP settings. Replace the address with your console's. If the app can't find saymix, use its full path.",
    "env_h": "Settings you can change",
    "env_host": "IP address of the console (required)",
    "env_port": "UDP port, default 10023",
    "env_dir": "Where the change log and snapshots are kept, default ~/.x32_mcp",
    "env_destr": "Set to 1 to allow factory reset, SD card format, deleting recordings and markers, and IP changes",
    "remove_h": "Uninstall",
-   "remove_p": "This takes X32 MCP out of your AI apps, then removes the program.",
+   "remove_p": "This takes Saymix out of your AI apps, then removes the program.",
    "s3win2": "If Windows blocks it, open PowerShell in that folder and run:",
    "remove_note": "If uv isn't found, use its full path. Your change log and snapshots stay in the .x32_mcp folder until you delete it."
   },
@@ -171,15 +171,15 @@
   "faq": {
    "h": "Questions about AI and the X32",
    "q0": "Can AI control a Behringer X32?",
-   "a0": "Yes. The X32 accepts remote control over the network (OSC, UDP port 10023). X32 MCP connects that to AI apps such as Claude, Codex, Cursor and Gemini, so you can ask for changes in plain words.",
+   "a0": "Yes. The X32 accepts remote control over the network (OSC, UDP port 10023). Saymix connects that to AI apps such as Claude, Codex, Cursor and Gemini, so you can ask for changes in plain words.",
    "q1": "How do I move or reorder channels on a Behringer X32?",
-   "a1": "With X32 MCP, ask for the order you want, for example “put the vocals on channels 1 and 2”. It moves each strip with its source, EQ, dynamics, sends and groups. You can also move channels by hand in other software, such as the Mixing Station app.",
+   "a1": "With Saymix, ask for the order you want, for example “put the vocals on channels 1 and 2”. It moves each strip with its source, EQ, dynamics, sends and groups. You can also move channels by hand in other software, such as the Mixing Station app.",
    "q2": "Will the AI mix my show by listening to it?",
    "a2": "No. It doesn't hear the audio. It can read levels, meters and settings, and it changes what you ask for. Your ears still make the decisions.",
    "q3": "Does it cost anything?",
-   "a3": "X32 MCP is free and MIT licensed. The AI app you connect it to has its own pricing and may need its own account or subscription.",
+   "a3": "Saymix is free and MIT licensed. The AI app you connect it to has its own pricing and may need its own account or subscription.",
    "q4": "Does it send my mix to the cloud?",
-   "a4": "X32 MCP has no cloud service of its own. It runs on your computer and talks to the console on your local network. What you type goes through the AI app you chose, under that app's own terms.",
+   "a4": "Saymix has no cloud service of its own. It runs on your computer and talks to the console on your local network. What you type goes through the AI app you chose, under that app's own terms.",
    "q5": "Which AI apps work?",
    "a5": "Claude Desktop, Claude Code, Codex, Cursor and Gemini CLI. The installer asks which ones to connect. It doesn't connect the ChatGPT app; from OpenAI, it works with Codex.",
    "q6": "Is it safe to use during a service or a show?",
@@ -187,7 +187,7 @@
    "q7": "Will it work with my Midas M32?",
    "a7": "It has not been tested on one. It has been checked on one Behringer X32 with firmware 4.06.",
    "q8": "What happens to my saved scenes after a reorder?",
-   "a8": "Other saved scenes keep the old channel order, so loading one brings the old order back. You can have X32 MCP save the new order into the current scene (the old version is copied to a free slot first) or into a new scene.",
+   "a8": "Other saved scenes keep the old channel order, so loading one brings the old order back. You can have Saymix save the new order into the current scene (the old version is copied to a free slot first) or into a new scene.",
    "q9": "Can it move FX returns?",
    "a9": "No. Each FX return belongs to its effect slot. Channels, aux inputs, buses, matrices and DCAs can move, one kind at a time.",
    "q10": "Could it factory-reset my console by mistake?",
@@ -201,10 +201,10 @@
    "q14": "Is this made by Behringer?",
    "a14": "No. It is an independent open-source project.",
    "q15": "Are there other MCP servers for the X32?",
-   "a15": "Yes, there are several open-source ones, and one even shares this name. This one focuses on reordering channels, undoing changes, and an installer for people who don't code. Its home is github.com/juandozuna/x32-mcp."
+   "a15": "Yes, there are several open-source ones. Saymix focuses on reordering channels, undoing changes, and an installer for people who don't code."
   },
   "foot": {
-   "mit": "X32 MCP is free software under the MIT license.",
+   "mit": "Saymix is free software under the MIT license.",
    "legal": "Not affiliated with, endorsed by or sponsored by Behringer, Midas or Music Tribe. Behringer, X32, Midas and M32 belong to their owners and are named here only to say what the software works with.",
    "illus": "The animated demos on this page are illustrations, not recordings of a real console."
   },
@@ -215,7 +215,7 @@
  },
  "es": {
   "meta": {
-   "title": "X32 MCP: controla tu Behringer X32 con IA",
+   "title": "Saymix: controla tu Behringer X32 con IA | Servidor MCP X32",
    "desc": "Servidor MCP gratis para controlar una consola Behringer X32 con Claude, Codex, Cursor o Gemini. Reordena canales, mezcla y guarda escenas. Mac y Windows.",
    "og_alt": "Ocho canales de colores sobre la frase en inglés: Move Vox 1 to channel 1."
   },
@@ -251,8 +251,8 @@
   },
   "hero": {
    "c_h1": "Arrastra un canal. Nada se vuelve a conectar.",
-   "sub": "Aquí arrastras. En tu consola solo lo pides: X32 MCP permite que apps de IA como Claude, Codex, Cursor y Gemini manejen tu Behringer X32 con palabras normales. Gratis y de código abierto.",
-   "what": "X32 MCP es un servidor MCP gratuito y de código abierto para la consola digital Behringer X32. Es un programa pequeño en tu computadora que deja que una app de IA lea y controle la consola por tu red. MCP (Model Context Protocol) es el estándar abierto que usan las apps de IA para conectarse con otras herramientas."
+   "sub": "Aquí arrastras. En tu consola solo lo pides: Saymix permite que apps de IA como Claude, Codex, Cursor y Gemini manejen tu Behringer X32 con palabras normales. Gratis y de código abierto.",
+   "what": "Saymix es un servidor MCP para X32, gratuito y de código abierto: conecta las apps de IA con la consola digital Behringer X32. Es un programa pequeño en tu computadora que deja que una app de IA lea y controle la consola por tu red. MCP (Model Context Protocol) es el estándar abierto que usan las apps de IA para conectarse con otras herramientas."
   },
   "trust": {
    "free": "Gratis",
@@ -282,7 +282,7 @@
   },
   "reorder": {
    "h": "Reordena los canales de la X32 sin volver a conectar nada",
-   "p": "La X32 no tiene un único comando para “mover canal” que un programa pueda enviar. X32 MCP mueve el canal completo y todo lo que apunta a él, así el sonido queda igual y cada cable sigue donde está.",
+   "p": "La X32 no tiene un único comando para “mover canal” que un programa pueda enviar. Saymix mueve el canal completo y todo lo que apunta a él, así el sonido queda igual y cada cable sigue donde está.",
    "travels": "Lo que viaja con el canal",
    "t0": "Nombre y color",
    "t1": "EQ, gate y compresor",
@@ -300,8 +300,8 @@
    "h": "Cómo controla la IA tu X32",
    "s1t": "Tú lo dices",
    "s1d": "En tu app de IA, escribe lo que quieres con tus palabras.",
-   "s2t": "La app le pide a X32 MCP",
-   "s2d": "X32 MCP corre en tu computadora y convierte el pedido en comandos para la consola.",
+   "s2t": "La app le pide a Saymix",
+   "s2d": "Saymix corre en tu computadora y convierte el pedido en comandos para la consola.",
    "s3t": "La consola cambia y se comprueba",
    "s3d": "Los comandos viajan a la consola por tu red. El resultado se lee de vuelta y queda en un registro."
   },
@@ -330,12 +330,12 @@
    "l8": "En Windows, el instalador pasa pruebas automáticas, pero nadie lo ha usado todavía con una consola real."
   },
   "install": {
-   "h": "Instala X32 MCP en cinco pasos",
+   "h": "Instala Saymix en cinco pasos",
    "intro": "No hace falta programar. Vas a escribir una sola línea, una sola vez.",
    "s1t": "Conecta la computadora y la consola a la misma red",
    "s1d": "Enchufa la consola al mismo router o switch que usa tu computadora.",
    "s2t": "Descarga y descomprime",
-   "s2d": "Descarga x32-mcp.zip y haz doble clic para descomprimirlo.",
+   "s2d": "Descarga saymix.zip y haz doble clic para descomprimirlo.",
    "s3t": "Cierra tus apps de IA y ejecuta el instalador",
    "s3mac": "Abre Terminal. Escribe bash y un espacio. Arrastra el archivo install-mac.sh a la ventana de Terminal. Presiona Enter.",
    "s3win": "Haz clic derecho en install-windows.ps1 y elige Ejecutar con PowerShell.",
@@ -346,14 +346,14 @@
    "s5p": "Dame un resumen de mi X32",
    "mac_cmd_label": "Lo que escribes en Terminal (y luego arrastras el archivo):",
    "manual_h": "Configuración manual, para desarrolladores",
-   "manual_p": "Instala el paquete con uv y agrega el bloque de abajo a los ajustes MCP de tu app de IA. Cambia la dirección por la de tu consola. Si la app no encuentra x32-mcp, usa la ruta completa.",
+   "manual_p": "Instala el paquete con uv y agrega el bloque de abajo a los ajustes MCP de tu app de IA. Cambia la dirección por la de tu consola. Si la app no encuentra saymix, usa la ruta completa.",
    "env_h": "Ajustes que puedes cambiar",
    "env_host": "Dirección IP de la consola (obligatoria)",
    "env_port": "Puerto UDP, por defecto 10023",
    "env_dir": "Dónde se guardan el registro de cambios y las copias, por defecto ~/.x32_mcp",
    "env_destr": "Ponlo en 1 para permitir restablecer de fábrica, formatear la tarjeta SD, borrar grabaciones y marcadores y cambiar la IP",
    "remove_h": "Desinstalar",
-   "remove_p": "Esto quita X32 MCP de tus apps de IA y después borra el programa.",
+   "remove_p": "Esto quita Saymix de tus apps de IA y después borra el programa.",
    "s3win2": "Si Windows lo bloquea, abre PowerShell en esa carpeta y ejecuta:",
    "remove_note": "Si no encuentra uv, usa su ruta completa. El registro y las copias quedan en la carpeta .x32_mcp hasta que la borres."
   },
@@ -385,15 +385,15 @@
   "faq": {
    "h": "Preguntas sobre la IA y la X32",
    "q0": "¿Puede la IA controlar una Behringer X32?",
-   "a0": "Sí. La X32 acepta control remoto por la red (OSC, puerto UDP 10023). X32 MCP lo conecta con apps de IA como Claude, Codex, Cursor y Gemini, para que pidas los cambios con palabras normales.",
+   "a0": "Sí. La X32 acepta control remoto por la red (OSC, puerto UDP 10023). Saymix lo conecta con apps de IA como Claude, Codex, Cursor y Gemini, para que pidas los cambios con palabras normales.",
    "q1": "¿Cómo muevo o reordeno canales en una Behringer X32?",
-   "a1": "Con X32 MCP, pide el orden que quieres, por ejemplo “pon las voces en los canales 1 y 2”. Mueve cada canal con su fuente, EQ, dinámica, envíos y grupos. También puedes mover canales a mano con otros programas, como la app Mixing Station.",
+   "a1": "Con Saymix, pide el orden que quieres, por ejemplo “pon las voces en los canales 1 y 2”. Mueve cada canal con su fuente, EQ, dinámica, envíos y grupos. También puedes mover canales a mano con otros programas, como la app Mixing Station.",
    "q2": "¿La IA mezcla mi show escuchándolo?",
    "a2": "No. No escucha el audio. Puede leer niveles, medidores y ajustes, y cambia lo que le pides. Las decisiones las siguen tomando tus oídos.",
    "q3": "¿Cuesta algo?",
-   "a3": "X32 MCP es gratis y con licencia MIT. La app de IA a la que lo conectes tiene su propio precio y puede pedir su propia cuenta o suscripción.",
+   "a3": "Saymix es gratis y con licencia MIT. La app de IA a la que lo conectes tiene su propio precio y puede pedir su propia cuenta o suscripción.",
    "q4": "¿Manda mi mezcla a la nube?",
-   "a4": "X32 MCP no tiene un servicio en la nube propio. Corre en tu computadora y habla con la consola por tu red local. Lo que escribes pasa por la app de IA que elijas, bajo los términos de esa app.",
+   "a4": "Saymix no tiene un servicio en la nube propio. Corre en tu computadora y habla con la consola por tu red local. Lo que escribes pasa por la app de IA que elijas, bajo los términos de esa app.",
    "q5": "¿Con qué apps de IA funciona?",
    "a5": "Claude Desktop, Claude Code, Codex, Cursor y Gemini CLI. El instalador te pregunta cuáles conectar. No conecta la app de ChatGPT; de OpenAI, funciona con Codex.",
    "q6": "¿Es seguro usarlo durante un servicio o un show?",
@@ -401,7 +401,7 @@
    "q7": "¿Funciona con mi Midas M32?",
    "a7": "No se ha probado en una. Se ha revisado en una Behringer X32 con firmware 4.06.",
    "q8": "¿Qué pasa con mis escenas guardadas después de reordenar?",
-   "a8": "Las otras escenas guardadas conservan el orden anterior, así que al cargar una vuelve el orden viejo. X32 MCP puede guardar el orden nuevo en la escena actual (antes copia la versión anterior a un espacio libre) o en una escena nueva.",
+   "a8": "Las otras escenas guardadas conservan el orden anterior, así que al cargar una vuelve el orden viejo. Saymix puede guardar el orden nuevo en la escena actual (antes copia la versión anterior a un espacio libre) o en una escena nueva.",
    "q9": "¿Puede mover los FX returns?",
    "a9": "No. Cada FX return pertenece a su slot de efecto. Se pueden mover canales, entradas aux, buses, matrices y DCAs, de un tipo a la vez.",
    "q10": "¿Podría restablecer mi consola de fábrica por error?",
@@ -415,10 +415,10 @@
    "q14": "¿Lo hace Behringer?",
    "a14": "No. Es un proyecto independiente de código abierto.",
    "q15": "¿Hay otros servidores MCP para la X32?",
-   "a15": "Sí, hay varios de código abierto, y uno incluso tiene el mismo nombre. Este se centra en reordenar canales, deshacer cambios y tener un instalador para quien no programa. Su página es github.com/juandozuna/x32-mcp."
+   "a15": "Sí, hay varios de código abierto. Saymix se centra en reordenar canales, deshacer cambios y tener un instalador para quien no programa."
   },
   "foot": {
-   "mit": "X32 MCP es software libre con licencia MIT.",
+   "mit": "Saymix es software libre con licencia MIT.",
    "legal": "No tiene afiliación con Behringer, Midas ni Music Tribe, ni cuenta con su aval o patrocinio. Behringer, X32, Midas y M32 pertenecen a sus dueños y se nombran aquí solo para decir con qué funciona el software.",
    "illus": "Las demos animadas de esta página son ilustraciones, no grabaciones de una consola real."
   },

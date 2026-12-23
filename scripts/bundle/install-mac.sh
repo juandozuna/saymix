@@ -1,7 +1,7 @@
 #!/bin/bash
-# X32 MCP installer for macOS. Run it with:  bash install-mac.sh
-# Installs uv (only if missing and you agree), installs x32-mcp from this folder, then connects your AI apps.
-# Extra options are passed on to "x32-mcp setup", for example:  bash install-mac.sh --host 192.168.1.50
+# Saymix installer for macOS. Run it with:  bash install-mac.sh
+# Installs uv (only if missing and you agree), installs saymix from this folder, then connects your AI apps.
+# Extra options are passed on to "saymix setup", for example:  bash install-mac.sh --host 192.168.1.50
 set -eu
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -14,7 +14,7 @@ esac
 say() { if [ "$LANG_CODE" = es ]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
 die() { echo; say "ERROR: $1" "ERROR: $2"; exit 1; }
 
-say "== X32 MCP installer ==" "== Instalador de X32 MCP =="
+say "== Saymix installer ==" "== Instalador de Saymix =="
 
 # 1. uv, the tool that installs Python programs
 find_uv() {
@@ -54,13 +54,13 @@ if [ -z "$UV" ]; then
   [ -n "$UV" ] || die "uv was installed but cannot be found." "uv se instalo pero no se encuentra."
 fi
 
-# 2. x32-mcp itself, with the exact library versions that were tested
+# 2. saymix itself, with the exact library versions that were tested
 WHEEL=""
-for f in "$HERE"/x32_mcp-*.whl; do [ -f "$f" ] && WHEEL="$f"; done
-[ -n "$WHEEL" ] || die "The x32_mcp .whl file is not next to this script. Unzip the whole download first." \
+for f in "$HERE"/saymix-*.whl; do [ -f "$f" ] && WHEEL="$f"; done
+[ -n "$WHEEL" ] || die "The saymix .whl file is not next to this script. Unzip the whole download first." \
                        "No encuentro el archivo .whl junto a este script. Descomprime primero toda la descarga."
 echo
-say "Installing x32-mcp..." "Instalando x32-mcp..."
+say "Installing saymix..." "Instalando saymix..."
 # uv reads a space in a path as the end of a package name, so go into the folder and use plain relative names.
 cd "$HERE"
 if ! "$UV" tool install --force --constraints constraints.txt "./$(basename "$WHEEL")"; then
@@ -69,8 +69,8 @@ if ! "$UV" tool install --force --constraints constraints.txt "./$(basename "$WH
 fi
 
 BIN="$("$UV" tool dir --bin)"
-EXE="$BIN/x32-mcp"
-[ -x "$EXE" ] || die "x32-mcp was installed but not found at $EXE" "x32-mcp se instalo pero no esta en $EXE"
+EXE="$BIN/saymix"
+[ -x "$EXE" ] || die "saymix was installed but not found at $EXE" "saymix se instalo pero no esta en $EXE"
 
 # 3. find the console and connect the AI apps
 echo

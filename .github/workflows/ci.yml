@@ -56,20 +56,20 @@ jobs:
       - name: Mac
         if: runner.os == 'macOS'
         run: |
-          unzip -q x32-mcp.zip && mkdir -p ~/.cursor
-          bash x32-mcp/install-mac.sh --yes --host 127.0.0.1 --apps cursor
+          unzip -q saymix.zip && mkdir -p ~/.cursor
+          bash saymix/install-mac.sh --yes --host 127.0.0.1 --apps cursor
           cat ~/.cursor/mcp.json
-          ~/.local/bin/x32-mcp --version
-          ~/.local/bin/x32-mcp setup --remove --yes
+          ~/.local/bin/saymix --version
+          ~/.local/bin/saymix setup --remove --yes
       - name: Windows
         if: runner.os == 'Windows'
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive x32-mcp.zip .
+          Expand-Archive saymix.zip .
           New-Item -ItemType Directory -Force "$env:USERPROFILE\.cursor" | Out-Null
-          powershell -ExecutionPolicy Bypass -File x32-mcp\install-windows.ps1 --yes --host 127.0.0.1 --apps cursor
+          powershell -ExecutionPolicy Bypass -File saymix\install-windows.ps1 --yes --host 127.0.0.1 --apps cursor
           if ($LASTEXITCODE -ne 0) { throw "installer exit code $LASTEXITCODE" }
           Get-Content "$env:USERPROFILE\.cursor\mcp.json"
-          & "$env:USERPROFILE\.local\bin\x32-mcp.exe" --version
-          & "$env:USERPROFILE\.local\bin\x32-mcp.exe" setup --remove --yes
+          & "$env:USERPROFILE\.local\bin\saymix.exe" --version
+          & "$env:USERPROFILE\.local\bin\saymix.exe" setup --remove --yes

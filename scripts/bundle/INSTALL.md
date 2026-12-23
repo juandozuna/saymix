@@ -1,6 +1,6 @@
-# X32 MCP @VERSION@: installation guide
+# Saymix @VERSION@: installation guide
 
-X32 MCP lets an AI assistant (Claude, Codex, Cursor, Gemini CLI) look at and control a Behringer X32 over the network:
+Saymix lets an AI assistant (Claude, Codex, Cursor, Gemini CLI) look at and control a Behringer X32 over the network:
 read channel names and levels, move channels, change sends, save scenes.
 
 **Changes reach the PA immediately and are not confirmed.** Try it first with the system off or the main outputs muted.
@@ -15,7 +15,7 @@ Changes are logged and nearly all can be undone ("undo that").
 
 ## Install on a Mac
 
-1. Quit the AI apps you want to connect, so they cannot overwrite the new settings. Unzip the download (double-click `x32-mcp.zip`). Keep the folder `x32-mcp` together.
+1. Quit the AI apps you want to connect, so they cannot overwrite the new settings. Unzip the download (double-click `saymix.zip`). Keep the folder `saymix` together.
 2. Open **Terminal** (Cmd+Space, type "Terminal").
 3. Type `bash ` (with a space after it), **drag the file `install-mac.sh` from the folder into the Terminal window**, press **Enter**.
    (Running it this way stops macOS from blocking a downloaded script.)
@@ -25,7 +25,7 @@ Changes are logged and nearly all can be undone ("undo that").
 
 ## Install on Windows
 
-1. Quit the AI apps you want to connect. Unzip the download (right-click `x32-mcp.zip` > Extract All).
+1. Quit the AI apps you want to connect. Unzip the download (right-click `saymix.zip` > Extract All).
 2. Right-click `install-windows.ps1` > **Run with PowerShell**.
 3. If Windows blocks it, open PowerShell in that folder and run:
    `powershell -ExecutionPolicy Bypass -File install-windows.ps1`
@@ -50,14 +50,14 @@ The installer never turns them on.
 
 ## Update
 
-Download the newer `x32-mcp.zip`, unzip it and run the installer again. Your console and app settings are kept.
+Download the newer `saymix.zip`, unzip it and run the installer again. Your console and app settings are kept.
 
 ## Uninstall
 
 1. Run the installer's setup with `--remove` to take the X32 out of your AI apps (backups are made):
-   Mac: `~/.local/bin/x32-mcp setup --remove` (or the path the installer printed).
-   Windows: `x32-mcp setup --remove` in PowerShell, using the full path printed by the installer if needed.
-2. Then run `uv tool uninstall x32-mcp` (if `uv` is not found, use `~/.local/bin/uv` on Mac or `%USERPROFILE%\.local\bin\uv.exe` on Windows).
+   Mac: `~/.local/bin/saymix setup --remove` (or the path the installer printed).
+   Windows: `saymix setup --remove` in PowerShell, using the full path printed by the installer if needed.
+2. Then run `uv tool uninstall saymix` (if `uv` is not found, use `~/.local/bin/uv` on Mac or `%USERPROFILE%\.local\bin\uv.exe` on Windows).
 
 Your change log and snapshots stay in the folder `.x32_mcp` in your user folder; delete it if you do not want them.
 

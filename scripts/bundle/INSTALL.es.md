@@ -1,6 +1,6 @@
-# X32 MCP @VERSION@: guía de instalación
+# Saymix @VERSION@: guía de instalación
 
-X32 MCP permite que un asistente de IA (Claude, Codex, Cursor, Gemini CLI) mire y controle una Behringer X32 por la red:
+Saymix permite que un asistente de IA (Claude, Codex, Cursor, Gemini CLI) mire y controle una Behringer X32 por la red:
 leer nombres y niveles de canales, mover canales, cambiar envíos, guardar escenas.
 
 **Los cambios llegan al PA al instante y no se confirman.** Pruébalo primero con el sistema apagado o las salidas
@@ -15,7 +15,7 @@ principales silenciadas. Los cambios quedan registrados y casi todos se pueden d
 
 ## Instalar en Mac
 
-1. Cierra las aplicaciones de IA que quieras conectar, para que no sobrescriban los ajustes nuevos. Descomprime la descarga (doble clic en `x32-mcp.zip`). Mantén junta la carpeta `x32-mcp`.
+1. Cierra las aplicaciones de IA que quieras conectar, para que no sobrescriban los ajustes nuevos. Descomprime la descarga (doble clic en `saymix.zip`). Mantén junta la carpeta `saymix`.
 2. Abre **Terminal** (Cmd+Espacio, escribe "Terminal").
 3. Escribe `bash ` (con un espacio detrás), **arrastra el archivo `install-mac.sh` de la carpeta a la ventana de Terminal** y pulsa **Enter**.
    (Así macOS no bloquea un script descargado.)
@@ -25,7 +25,7 @@ principales silenciadas. Los cambios quedan registrados y casi todos se pueden d
 
 ## Instalar en Windows
 
-1. Cierra las aplicaciones de IA que quieras conectar. Descomprime la descarga (clic derecho en `x32-mcp.zip` > Extraer todo).
+1. Cierra las aplicaciones de IA que quieras conectar. Descomprime la descarga (clic derecho en `saymix.zip` > Extraer todo).
 2. Clic derecho en `install-windows.ps1` > **Ejecutar con PowerShell**.
 3. Si Windows lo bloquea, abre PowerShell en esa carpeta y ejecuta:
    `powershell -ExecutionPolicy Bypass -File install-windows.ps1`
@@ -50,14 +50,14 @@ El instalador nunca los activa.
 
 ## Actualizar
 
-Descarga el nuevo `x32-mcp.zip`, descomprímelo y ejecuta el instalador otra vez. Se conservan tu consola y tus ajustes.
+Descarga el nuevo `saymix.zip`, descomprímelo y ejecuta el instalador otra vez. Se conservan tu consola y tus ajustes.
 
 ## Desinstalar
 
 1. Ejecuta `setup --remove` para quitar la X32 de tus aplicaciones de IA (se hacen copias de seguridad):
-   Mac: `~/.local/bin/x32-mcp setup --remove` (o la ruta que mostró el instalador).
-   Windows: `x32-mcp setup --remove` en PowerShell, con la ruta completa que mostró el instalador si hace falta.
-2. Después ejecuta `uv tool uninstall x32-mcp` (si no encuentra `uv`, usa `~/.local/bin/uv` en Mac o `%USERPROFILE%\.local\bin\uv.exe` en Windows).
+   Mac: `~/.local/bin/saymix setup --remove` (o la ruta que mostró el instalador).
+   Windows: `saymix setup --remove` en PowerShell, con la ruta completa que mostró el instalador si hace falta.
+2. Después ejecuta `uv tool uninstall saymix` (si no encuentra `uv`, usa `~/.local/bin/uv` en Mac o `%USERPROFILE%\.local\bin\uv.exe` en Windows).
 
 El registro de cambios y las instantáneas quedan en la carpeta `.x32_mcp` de tu carpeta de usuario; bórrala si no las quieres.
 
